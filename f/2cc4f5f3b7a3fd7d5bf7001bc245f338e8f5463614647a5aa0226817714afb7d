@@ -1,0 +1,159 @@
+const app = document.getElementById('app'), $ = (s) => app.querySelector(s);
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const svg = (k) => `<svg viewBox="0 0 64 64" aria-hidden="true">${GAMES[k].icon}</svg>`;
+const X = (label, id = 'x') => `<button type="button" class="x" id="${id}" aria-label="${label}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`;
+const HOW = X('How to play', 'how').replace(/<path.*?\/>/, '<path d="M5.500 6.500a4.500 4.500 0 1 1 6.500 4c-1.500.8-2 1.500-2 3M10 17.800v.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
+const howCard = (k) => `<div class="card rules" style="background:${GAMES[k].color}"><h1>${GAMES[k].name}</h1>${GAMES[k].how.map((t) => `<p>${t}</p>`).join('')}${k === 'picker' && window.Native && Native.fingers ? `<p>This phone can feel ${Native.fingers} fingers at once.</p>` : ''}</div>`;
+const gameCard = (k, few) => `<button class="game" data-g="${k}" style="background:${GAMES[k].color}"${few ? ' disabled' : ''}><span><b>${GAMES[k].name}</b>${few ? `Needs ${GAMES[k].min} players` : GAMES[k].text}</span>${svg(k)}</button>`;
+const OPT = ['#FF6A55', '#FFD23F', '#FFA9D0', '#5CCB90', '#BBA6FF', '#F5EEDF', '#8FD0F5', '#F59A4A', '#B9D66B', '#C9C7CE', '#FF6A55'];
+
+let cleanup = [], me = store.get('room'), es = null, v = null, key = '', ends = 0, tick = 0, homeY = 0;
+const onLeave = (f) => cleanup.push(f);
+const show = (html) => { cleanup.forEach((f) => f()); cleanup = []; key = ''; app.innerHTML = html; };
+const go = (h) => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
+async function api(b) { let r; try { r = await fetch('/api', { method: 'POST', body: JSON.stringify(b) }); } catch { throw new Error("Can't reach the game. Check you're on the same wifi."); } const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; }
+const act = (type, x) => api({ type, ...me, k: v && v.k, ...x }).catch((e) => console.warn(e.message));
+
+// How to play: opens by itself the first time a one-phone game is played here, and from the question mark after that.
+function howTo(k) {
+  if ($('.sheet')) return; store.set('seen', [...new Set([...(store.get('seen') || []), k])]); const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div role="dialog" aria-label="How to play">${howCard(k)}<button class="big" id="h-ok">OK</button></div>`;
+  app.append(d); d.onclick = (e) => { if (e.target === d || e.target.id === 'h-ok') d.remove(); }; $('#h-ok').focus();
+}
+app.addEventListener('click', (e) => { if (e.target.closest('#how')) { e.preventDefault(); howTo(location.hash === '#room' ? v.game : location.hash.slice(1)); } });
+
+// New versions download by themselves and start the next time the app opens. This button is for not waiting.
+function updates(b) {
+  let asked = 0;
+  const draw = () => {
+    if (!b.isConnected) return clearInterval(timer);
+    const u = JSON.parse(Native.update());
+    b.textContent = u.next ? 'Restart to update' : u.busy ? (u.all ? 'Downloading' : 'Checking') : asked ? (u.why === 'room' ? 'Your phone is full' : u.why === 'wifi' ? 'Waiting for wifi' : u.why ? "Can't check right now" : 'Up to date') : 'Check for updates';
+    b.onclick = () => { if (u.next) return Native.restart(); if (!u.busy) { asked = 1; Native.check(); draw(); } };
+  };
+  const timer = setInterval(draw, 500); draw();
+}
+function home() {
+  const list = (solo) => `<div class="deck">${Object.keys(GAMES).filter((k) => GAMES[k].solo === solo).map((k) => gameCard(k)).join('')}</div>`;
+  show(`<div class="screen" style="padding-bottom:0"><div class="top"><h1>Games</h1><button class="quiet" id="tv">${me ? 'Back to the room' : 'Join a room'}</button></div><div class="scroll"><h2>On one phone</h2>${list(true)}<h2>Everyone on their own phone</h2>${list(false)}${window.Native && Native.update ? '<button class="big cream update" id="update"></button>' : ''}</div></div>`);
+  if ($('#update')) updates($('#update'));
+  const s = $('.scroll'); s.scrollTop = homeY; s.onscroll = () => { homeY = s.scrollTop; };
+  $('#tv').onclick = () => go(me ? 'room' : 'join'); app.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => go(GAMES[b.dataset.g].solo ? b.dataset.g : me ? 'room' : 'new'); });
+}
+function nameForm(join) {
+  const code = new URLSearchParams(location.search).get('r') || '';
+  show(`<form class="screen"><div class="top"><h1>${join ? 'Join in' : 'Your name'}</h1>${X('Close')}</div><div>${join ? `<label class="field"><span>Room</span><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code)}"></label>` : ''}<label class="field"><span>Name</span><input id="name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(store.get('name') || '')}"></label><p class="err" role="alert"></p></div><button class="big" type="submit">${join ? 'Join' : 'Open the room'}</button></form>`);
+  $('#x').onclick = () => { history.replaceState(null, '', '/'); go(''); }; const name = $('#name'), c = $('#code'); (c && !c.value ? c : name).focus();
+  $('form').onsubmit = async (e) => {
+    e.preventDefault(); const b = $('.big'); b.disabled = true;
+    try { me = await api(join ? { type: 'join', code: c.value, name: name.value } : { type: 'create', name: name.value }); store.set('name', name.value.trim()); store.set('room', me); v = null; connect(); history.replaceState(null, '', '/'); go('room'); } catch (x) { $('.err').textContent = window.Native && /^No room/.test(x.message) ? "That room isn't on this phone. Scan the code on your friend's phone with your camera." : x.message; b.disabled = false; }
+  };
+}
+
+// ---------- the shared room
+function connect() {
+  if (es) es.close(); es = null; if (!me) return; const mine = me.token; es = new EventSource(`/events?r=${me.code}&t=${me.token}`);
+  es.onmessage = (m) => { v = JSON.parse(m.data); ends = performance.now() + v.left; if (location.hash === '#room') room(); };
+  es.onerror = async () => { // a dropped connection retries by itself; a room that's gone doesn't
+    if (!es || es.readyState !== 2 || !me || me.token !== mine) return;
+    const r = await fetch(`/events?r=${me.code}&t=${me.token}`).then((x) => { const s = x.status; if (x.body) x.body.cancel(); return s; }, () => 0); if (!me || me.token !== mine) return;
+    if (r === 404) quit(); else setTimeout(connect, 1500);
+  };
+}
+const quit = () => { if (es) es.close(); es = null; me = null; v = null; store.set('room', null); if (location.hash === '#room') go(''); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me && (!es || es.readyState === 2)) connect(); });
+const fmt = () => { const s = Math.max(0, Math.ceil((ends - performance.now()) / 1000)); return s > 59 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : s; };
+const who = (id) => v.players.find((p) => p.id === id) || { name: '', color: '#2A2A2F' };
+const board = (l) => `<div class="people">${l.map((p) => `<div class="person${p.on ? '' : ' off'}" style="background:${p.color}"><span>${esc(p.name)}</span><span class="num">${p.score.toLocaleString('en-GB')}</span></div>`).join('')}</div>`;
+const answer = (a, done) => act('answer', { a, done });
+
+function room() {
+  if (!me) return go(''); if (!v) { if (!es) connect(); return show(''); } const calm = v.phase === 'lobby' || v.phase === 'final';
+  const k = [v.k, v.host, calm ? JSON.stringify(v.players) + v.hasTv : ''].join('|'), y = $('.scroll') && calm ? $('.scroll').scrollTop : 0; if (k !== key) { const fresh = !key || +key.split('|')[0] !== v.k; draw(fresh); key = k; if (y && calm) $('.scroll').scrollTop = y; } patch();
+}
+function sheet() { // leaving is one tap too easy in the middle of a game, so check first
+  const boss = v.host === v.me && v.phase !== 'lobby' && v.phase !== 'final', d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div role="dialog" aria-label="Leave">${boss ? '<button class="big cream" id="s-end">End the game</button>' : ''}<button class="big cream" id="s-out">Leave the room</button><button class="big" id="s-no">Keep playing</button></div>`;
+  app.append(d); d.onclick = (e) => { if (e.target === d || e.target.id === 's-no') d.remove(); else if (e.target.id === 's-end') { d.remove(); act('lobby'); } else if (e.target.id === 's-out') { act('leave'); quit(); } }; $('#s-no').focus();
+}
+function draw(fresh) {
+  const boss = v.host === v.me, host = esc(who(v.host).name), wait = `<button class="big" disabled>${host} picks what's next</button>`;
+  const head = `<div class="top"><span class="num step">${v.n ? `${v.n} of ${v.of}` : ''}</span><span class="right"><span id="clock" class="num" ${v.phase === 'ask' ? '' : 'style="visibility:hidden"'}>${fmt()}</span>${v.kind === 'how' ? '' : HOW}${X('Leave', 'leave')}</span></div>`;
+  const title = (t, s) => `<div class="title"><h1${t.length > 60 ? ' class="long"' : ''}>${esc(t)}</h1>${s ? `<p>${esc(s)}</p>` : ''}</div>`;
+  const next = v.timed ? '' : boss ? `<button class="big" id="next">${v.btn || 'Next'}</button>` : `<button class="big" disabled>${host} ${v.kind === 'how' ? 'starts the game' : 'moves it on'}</button>`, drawing = v.pic ? pic(v.pic) : '';
+  const bar = (inner) => `<div class="scale"><div class="track">${inner}</div><div class="row"><b>${esc(v.ends[0])}</b><b>${esc(v.ends[1])}</b></div></div>`, mark = (x, c, big) => `<i class="mark${big ? ' target' : ''}" style="left:${x}%;background:${c}"></i>`;
+  if (v.phase === 'lobby') {
+    const n = v.players.filter((p) => p.on).length;
+    show(`<div class="screen"${boss ? ' style="padding-bottom:0"' : ''}><div class="top"><h1>Room ${v.code}</h1>${X('Leave the room', 'leave')}</div><div class="scroll gap">${`<div class="card join"><img src="/qr?d=${encodeURIComponent(v.join)}" alt="QR code to join this room"><p><b>Scan to join</b>${v.hasTv ? 'The TV is on' : `For a TV, ${window.Native && !Native.cast ? 'mirror this phone or ' : ''}open<br><strong>${esc(v.tv)}</strong>`}</p></div>${window.Native && Native.cast && !v.hasTv ? '<button class="big cream" id="cast">Cast to a TV</button>' : ''}`}<div class="names">${v.players.map((p) => `<span class="${p.on ? '' : 'off'}" style="background:${p.color}">${esc(p.name)}</span>`).join('')}</div>${boss ? `<div class="deck">${Object.keys(GAMES).filter((k) => !GAMES[k].solo).sort((a, b) => (GAMES[a].min > n) - (GAMES[b].min > n)).map((k) => gameCard(k, GAMES[k].min > n)).join('')}</div>` : ''}</div>${boss ? '' : wait}</div>`);
+    if ($('#cast')) $('#cast').onclick = () => Native.cast(); app.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { b.disabled = true; act('start', { game: b.dataset.g }); }; });
+  } else if (v.phase === 'final') {
+    const r = v.players.slice().sort((a, b) => b.score - a.score), best = r.filter((p) => p.score === r[0].score);
+    show(`<div class="screen"><div class="top"><h1 style="font-size:44px">${!v.scored ? "That's all of them" : best.length > 1 ? "It's a draw" : esc(r[0].name) + ' wins'}</h1>${X('Leave the room', 'leave')}</div><div class="scroll">${v.scored ? board(r) : ''}</div>${boss ? `<button class="big" id="again">Play again</button><button class="big cream" id="lobby">Pick another game</button>` : wait}</div>`);
+    if (boss) { $('#again').onclick = () => act('start', { game: v.game }); $('#lobby').onclick = () => act('lobby'); } if (fresh && v.scored) { Sound.good(); buzz(r[0].id === v.me ? [90, 60, 90, 60, 350] : 60); }
+  } else if (v.phase === 'review') {
+    show(`<div class="screen"><div class="top"><span class="cat"><i>${v.letter}</i><h1 class="small">${esc(v.cats[v.ci])}</h1></span><span class="right">${HOW}${X('Leave', 'leave')}</span></div><div class="scroll" id="list"></div>${boss ? `<button class="big" id="next">${!v.last ? 'Next category' : v.n < v.of ? 'Next letter' : 'See who won'}</button>` : `<button class="big" disabled>${host} moves it on</button>`}</div>`);
+  } else if (v.phase === 'show') {
+    const g = v.gain ? v.gain[v.me] || 0 : null, foot = v.timed ? `<div class="foot"><span>${v.right == null || v.picks[v.me] == null ? (v.right == null ? '' : 'Out of time') : v.picks[v.me] === v.right ? 'Correct' : 'Wrong'}</span><span class="num">+${g}</span></div>` : next; let body = '';
+    if (v.kind === 'how') body = howCard(v.game);
+    if (v.kind === 'opts') body = `${drawing}<div class="title"><h1${v.title.length > 60 ? ' class="long"' : ''}>${esc(v.title)}</h1>${v.big ? `<p class="value num">${esc(v.big)}</p>` : v.sub ? `<p>${esc(v.sub)}</p>` : ''}</div><div class="opts">${v.opts.map((o, i) => { const p = nameList(v, pickedBy(v, i)), by = v.by && v.by[i].length ? nameList(v, v.by[i]) : ''; return `<div class="opt${isGood(v, i) ? '' : ' dim'}" style="background:${(v.cols || OPT)[i]}"><span>${esc(o)}${by ? `<small>${by}</small>` : ''}</span><small class="r">${p}</small></div>`; }).join('')}</div>`;
+    if (v.kind === 'rows') body = `${title(v.title)}<div>${v.rows.map((r) => `<div class="ans row${r.pts ? '' : ' dim'}" style="background:${who(r.ids[0]).color}"><span><b>${esc(r.text)}</b>${nameList(v, r.ids)}</span><b class="num">+${r.pts}</b></div>`).join('') || '<p style="padding:8px">Nobody answered</p>'}</div>`;
+    if (v.kind === 'scale') body = `${title(v.title, v.sub)}${bar(Object.keys(v.marks).map((id) => mark(v.marks[id], who(+id).color)).join('') + mark(v.target, '#17131A', 1))}<div>${Object.keys(v.gain).map((id) => `<div class="ans row${v.gain[id] ? '' : ' dim'}" style="background:${who(+id).color}"><b>${esc(who(+id).name)}</b><b class="num">+${v.gain[id]}</b></div>`).join('')}</div>`;
+    if (v.kind === 'chain') body = `${title(v.title)}${v.steps.map((s) => `<div class="ans" style="background:${who(s.id).color}">${s.pic ? (s.pic.length ? pic(s.pic) : '<b>Drew nothing</b>') : `<b>${esc(s.text || 'No guess')}</b>`}${esc(who(s.id).name)}</div>`).join('')}`;
+    if (v.kind === 'word') body = `${title(v.title, v.sub)}<div class="secret" style="background:${v.odd ? '#FF6A55' : '#5CCB90'}"><h1>${v.odd ? "You're the odd one out" : esc(v.word || 'Sit this one out')}</h1></div>`;
+    show(`<div class="screen">${head}<div class="scroll body">${body}</div>${foot}</div>`); if (fresh && g != null) { if (g > 0) { Sound.good(); buzz([60, 50, 140]); } else buzz(40, 140); }
+  } else if (!v.need) show(`<div class="screen">${head}<div class="scroll body">${title(v.wait || 'Sit this one out', v.sub && v.wait ? '' : v.sub)}${drawing}${v.ends ? bar('') : ''}</div><button class="big" id="w" disabled></button></div>`);
+  else if (v.kind === 'list') {
+    show(`<div class="screen" style="padding-bottom:12px"><div class="card letter"><h1>${v.letter}</h1><span class="right"><span id="clock" class="num">${fmt()}</span>${HOW}${X('Leave', 'leave')}</span></div><form class="scroll">${v.cats.map((c, i) => `<label class="field"><span>${esc(c)}</span><input maxlength="40" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="${i < 5 ? 'next' : 'done'}" placeholder="${v.letter}" value="${esc((v.mine && v.mine[i]) || '')}"></label>`).join('')}</form><button class="big" id="w">Hand it in</button></div>`);
+    const inputs = [...app.querySelectorAll('input')], k = v.k, save = (done) => act('answer', { k, a: inputs.map((x) => x.value), done }); let t = 0; onLeave(() => clearTimeout(t));
+    inputs.forEach((x, i) => { x.oninput = () => { clearTimeout(t); t = setTimeout(save, 250); }; x.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); inputs[i + 1] ? inputs[i + 1].focus() : x.blur(); } }; }); $('form').onsubmit = (e) => e.preventDefault(); $('#w').onclick = () => { clearTimeout(t); sent(); save(true); };
+  } else {
+    let body = '', foot = '<button class="big" id="w">Send</button>'; const k = v.k;
+    if (v.kind === 'choose') { body = `${drawing}${title(v.title, v.sub)}<div class="opts">${v.opts.map((o, i) => `<button class="opt" data-i="${i}" style="background:${(v.cols || OPT)[i]}"${i === v.not ? ' disabled' : ''}><span>${esc(o)}</span></button>`).join('')}</div>`; foot = `<div class="foot" id="w"></div>${v.sound != null && boss ? '<button class="big cream" id="replay">Play it again</button>' : ''}`; }
+    if (v.kind === 'text') body = `${title(v.title, v.sub)}${v.target != null ? bar(mark(v.target, '#17131A', 1)) : ''}${drawing}<label class="field solo"><input maxlength="60" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="${esc(v.ph)}" placeholder="${esc(v.ph)}" value="${esc(v.mine || '')}"></label>`;
+    if (v.kind === 'slide') { body = `${title(v.title, v.sub)}${bar('<input type="range" min="0" max="100" value="50" aria-label="Your guess">')}`; foot = '<button class="big" id="w">Lock it in</button>'; }
+    if (v.kind === 'draw') body = `${title(v.title)}<div class="pad"></div><div class="pens">${PENS.map((c, i) => `<button type="button" data-p="${i}" aria-label="${['Black', 'Red', 'Yellow', 'Green', 'Blue', 'Rubber'][i]}" aria-pressed="${!i}"><i style="background:${c}"></i></button>`).join('')}<button type="button" id="undo">Undo</button></div>`;
+    if (v.kind === 'tap') { body = `${title(v.title)}<button type="button" class="tapper" id="tap"><b class="num">0</b></button>`; foot = '<button class="big" id="w" disabled>Listen</button>'; }
+    show(`<form class="screen">${head}<div class="scroll body${v.kind === 'draw' || v.kind === 'tap' ? ' still' : ''}">${body}</div>${foot}</form>`); $('form').onsubmit = (e) => e.preventDefault();
+    if (v.kind === 'choose') { app.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { if (v.done || v.phase !== 'ask') return; v.mine = +b.dataset.i; v.done = true; buzz(35, 180); patch(); answer(v.mine, true); }; }); if (v.sound != null && boss) { if (fresh) Sound.clip(v.sound); $('#replay').onclick = () => Sound.clip(v.sound); onLeave(() => Sound.stop()); } }
+    if (v.kind === 'text') { const x = $('input'); let t = 0; const send = () => { if (!x.value.trim() || v.done) return; clearTimeout(t); act('answer', { k, a: x.value, done: true }); sent(); x.blur(); }; onLeave(() => clearTimeout(t)); x.oninput = () => { clearTimeout(t); t = setTimeout(() => act('answer', { k, a: x.value }), 250); }; $('form').onsubmit = (e) => { e.preventDefault(); send(); }; $('#w').onclick = send; $('#w').type = 'button'; }
+    if (v.kind === 'slide') { const x = $('input'); if (v.mine != null) x.value = v.mine; let l = x.value; x.oninput = () => { if (Math.abs(x.value - l) >= 5) { l = x.value; buzz(15, 90); } }; x.onchange = () => act('answer', { k, a: +x.value }); $('#w').type = 'button'; $('#w').onclick = () => { act('answer', { k, a: +x.value, done: true }); sent(); }; }
+    if (v.kind === 'draw') pad(k); if (v.kind === 'tap') beat(k, boss, fresh);
+  }
+  const nx = $('#next'); if (nx) nx.onclick = () => { nx.disabled = true; act('next'); }; const l = $('#leave'); if (l) l.onclick = () => { if (v.phase === 'lobby' || v.phase === 'final') { act('leave'); quit(); } else sheet(); };
+  clearInterval(tick); tick = setInterval(() => { const c = $('#clock'); if (c) c.textContent = fmt(); if (c && v && v.phase === 'ask' && v.need && !v.done && ends - performance.now() < 5000 && c.dataset.s !== c.textContent && +c.textContent > 0) { c.dataset.s = c.textContent; buzz(25, 110); } }, 200);
+}
+const sent = () => { v.done = true; buzz(35, 180); patch(); };
+function pad(k) {
+  const strokes = (v.mine || []).slice(), box = $('.pad'), paint = () => { box.innerHTML = pic(strokes); }, save = (done) => act('answer', { k, a: strokes, done }); let pen = 0, cur = null, path = null, size = strokes.reduce((n, s) => n + s.length, 0); paint();
+  const at = (e) => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height].map((x) => Math.max(0, Math.min(1000, Math.round(x * 1000)))); };
+  box.onpointerdown = (e) => { if (v.done || cur || strokes.length >= 200 || size > 11500) return; e.preventDefault(); box.setPointerCapture(e.pointerId); cur = [pen, ...at(e)]; cur.id = e.pointerId; strokes.push(cur); paint(); path = box.querySelector('path:last-of-type'); };
+  box.onpointermove = (e) => { if (!cur || e.pointerId !== cur.id || size + cur.length > 11900) return; for (const q of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) { const [x, y] = at(q), n = cur.length; if (Math.hypot(x - cur[n - 2], y - cur[n - 1]) >= 9) cur.push(x, y); } path.setAttribute('d', strokePath(cur)); };
+  box.onpointerup = box.onpointercancel = (e) => { if (!cur || e.pointerId !== cur.id) return; size += cur.length; cur = null; save(); };
+  const pens = [...app.querySelectorAll('[data-p]')]; pens.forEach((b, i) => { b.onclick = () => { pen = i; pens.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); buzz(20, 110); }; });
+  $('#undo').onclick = () => { if (v.done || cur || !strokes.length) return; size -= strokes.pop().length; paint(); save(); }; $('#w').type = 'button'; $('#w').onclick = () => { sent(); save(true); };
+}
+// Only the gaps between taps are measured, so wifi delay and speaker delay can't change anyone's score.
+function beat(k, boss, fresh) {
+  const gap = 60000 / v.bpm, t0 = performance.now(), quiet = t0 + 1500 + 8 * gap, end = quiet + 8 * gap, taps = []; if (boss && fresh) { Sound.beat(v.bpm, 1.5, 8); onLeave(() => Sound.stop()); }
+  const b = $('#tap'); b.onpointerdown = (e) => { e.preventDefault(); if (v.done) return; taps.push(e.timeStamp); b.firstChild.textContent = taps.length; b.animate([{ filter: 'brightness(1.25)' }, { filter: 'none' }], 160); buzz(20, 140); };
+  const t1 = setTimeout(() => { if ($('#w')) $('#w').textContent = 'Keep going'; }, quiet - t0), t2 = setTimeout(() => {
+    const d = taps.filter((t) => t > quiet - gap * .6).map((t, i, a) => (i ? t - a[i - 1] : 0)).slice(1), mid = d.slice().sort((x, y) => x - y)[d.length >> 1], ok = d.filter((x) => x > mid * .6 && x < mid * 1.5), avg = ok.reduce((x, y) => x + y, 0) / ok.length;
+    act('answer', { k, a: ok.length >= 4 ? Math.min(999, 60000 / avg) : 0, done: true }); if (v.k === k) sent();
+  }, end - t0 + gap * .5); onLeave(() => { clearTimeout(t1); clearTimeout(t2); });
+}
+function patch() { // small updates that must not rebuild the screen, or typing would be lost
+  const n = v.players.filter((p) => p.wait && p.id !== v.me).length, waiting = n ? `Waiting for ${n} more` : 'Waiting';
+  if (v.phase === 'ask' && v.need && v.kind === 'choose') { app.querySelectorAll('[data-i]').forEach((b) => { const i = +b.dataset.i; b.classList.toggle('dim', i === v.not || (v.done && v.mine !== i)); }); $('#w').innerHTML = v.done ? `<span>${waiting}</span>` : `<span>${esc(who(v.me).name)}</span><span class="num">${who(v.me).score.toLocaleString('en-GB')}</span>`; }
+  else if (v.phase === 'ask') { const b = $('#w'); if (!v.need) b.textContent = waiting; else if (v.done) { b.disabled = true; b.textContent = waiting; app.querySelectorAll('input').forEach((x) => { x.readOnly = true; if (x.type === 'range') x.disabled = true; }); } }
+  if (v.phase === 'review') {
+    const y = $('#list').scrollTop; $('#list').innerHTML = v.answers.map((a) => { const p = who(a.id); return `<div class="ans row${a.ok ? '' : ' dim bad'}" style="background:${p.color}"><span><b${a.text ? '' : ' style="text-decoration:none"'}>${esc(a.text || 'No answer')}</b>${esc(p.name)}${a.why && a.text ? ', ' + a.why.toLowerCase() : ''}</span>${a.id !== v.me && a.text && (a.ok || a.why === 'Rejected') ? `<button data-r="${a.id}" aria-pressed="${a.mine}">Reject</button>` : ''}</div>`; }).join('');
+    $('#list').scrollTop = y; app.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { buzz(30, 150); act('reject', { id: +b.dataset.r }); }; });
+  }
+}
+function route() {
+  const h = location.hash.slice(1), scanned = new URLSearchParams(location.search).get('r'); if (h !== 'room') clearInterval(tick);
+  if (h === '' && scanned) { if (me && me.code === scanned.toUpperCase()) { history.replaceState(null, '', '/#room'); return route(); } return nameForm(true); }
+  if (Object.hasOwn(GAMES, h) && GAMES[h].solo) return SOLO(h); ({ '': home, new: () => nameForm(false), join: () => nameForm(true), room }[h] || home)();
+}
+// The Android back button. Returns false when there's nowhere left to go back to.
+window.onBack = () => { const s = $('.sheet'); if (s) { s.remove(); return true; } if (location.hash === '#room' && v && (v.phase === 'lobby' || v.phase === 'final')) { go(''); return true; } const x = $('#x') || $('#leave'); if (x) { x.click(); return true; } if (location.hash.length > 1) { go(''); return true; } return false; };
+addEventListener('hashchange', route); if (me) connect(); route();
+if (window.Native && Native.ok) setTimeout(() => { if (app.firstElementChild) Native.ok(); }, 1500);
