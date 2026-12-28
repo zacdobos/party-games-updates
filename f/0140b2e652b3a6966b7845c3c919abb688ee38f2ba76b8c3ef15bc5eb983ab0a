@@ -1,0 +1,73 @@
+// The liquid finger picker. Blobs follow each finger; after everyone has held on for a while the winner floods the screen and the rest go. counts() says whether to buzz a countdown first.
+// Drawn on a plain 2D canvas, so it doesn't depend on the phone's 3D graphics being available.
+const Liquid = (() => {
+  const COLS = ['#FF6A55', '#FFD23F', '#FFA9D0', '#5CCB90', '#BBA6FF', '#F5EEDF', '#8FD0F5', '#F59A4A', '#B9D66B', '#C9C7CE'], MAX = 10, TAIL = [30, 25, 21, 17, 13, 10], HOLD = 4.5, QUICK = 2, G = 6, EDGE = 1.25, RIM = 1 / Math.sqrt(EDGE), BG = '#101012';
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const clamp = (x) => Math.max(0, Math.min(1, x)), ease = (x) => 1 - (1 - clamp(x)) ** 3;
+  return function start(box, onPhase, counts) {
+    const cv = document.createElement('canvas'); cv.className = 'liquid'; box.prepend(cv); const cx = cv.getContext('2d', { alpha: false }), tint = document.createElement('canvas'), tx = tint.getContext('2d');
+    let f = [], phase = '', p = 0, t = 0, hot = 0, used = 0, next = 0, win = null, raf = 0, last = 0, w = 0, h = 0, nx = 0, ny = 0, scale = 1, D = null, img = null;
+    const go = (x) => { p = 0; if (phase !== x) { phase = x; onPhase(x); } };
+    const size = () => { w = box.clientWidth; h = box.clientHeight; scale = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * scale); cv.height = Math.round(h * scale); nx = tint.width = Math.ceil(w / G) + 3; ny = tint.height = Math.ceil(h / G) + 3; D = new Float32Array(nx * ny); img = tx.createImageData(nx, ny); };
+    const add = (id, X, Y) => {
+      if (phase === 'won' && p < .8) return;
+      if (phase === 'won' || phase === 'idle') { f = []; win = null; used = Math.floor(Math.random() * MAX); }
+      if (f.length >= MAX) return;
+      const r = cv.getBoundingClientRect(), x = X - r.left, y = Y - r.top, i = used++; f.push({ id, x, y, lx: x, ly: y, vx: 0, vy: 0, sp: 0, c: rgb(COLS[i % MAX]), hex: COLS[i % MAX], age: 0, rot: i * 1.3, seed: i * 2.1 + 1, n: Array.from({ length: 6 }, () => ({ x, y })) });
+      next = .5; go('hold'); buzz(35, 170);
+    };
+    const move = (id, X, Y) => { const g = f.find((q) => q.id === id); if (g) { const r = cv.getBoundingClientRect(); g.x = X - r.left; g.y = Y - r.top; } };
+    const up = (id) => { if (phase !== 'hold') return; const n = f.length; f = f.filter((q) => q.id !== id); if (f.length !== n) go(f.length ? 'hold' : 'idle'); };
+    const pick = () => {
+      const r = new Uint32Array(1); do crypto.getRandomValues(r); while (r[0] >= 4294967296 - (4294967296 % f.length)); win = f[r[0] % f.length]; f = [win]; buzz([90, 70, 90, 70, 450], 255); go('won');
+    };
+    function step(dt) {
+      t += dt; p += dt; const loud = counts(), aim = loud && phase === 'hold' && f.length > 1 ? Math.min(1, p / HOLD) : 0; hot += (aim - hot) * Math.min(1, dt * 6);
+      if (loud && phase === 'hold' && f.length > 1 && p > next) { const q = Math.min(1, p / HOLD); buzz(28 + 22 * q, Math.round(90 + 150 * q)); next = p + .85 - .68 * q; }
+      for (const g of f) {
+        if (dt) { const q = Math.min(1, dt * 14); g.vx += ((g.x - g.lx) / dt - g.vx) * q; g.vy += ((g.y - g.ly) / dt - g.vy) * q; g.sp = Math.hypot(g.vx, g.vy); g.lx = g.x; g.ly = g.y; }
+        g.age = Math.min(1, g.age + dt * 2.6); g.rot += dt * (.35 + hot * 5);
+        let px = g.x, py = g.y; const still = Math.max(0, 1 - g.sp / 300);
+        g.n.forEach((q, j) => { const a = g.rot * (j % 2 ? -.8 : 1.1) + j * 2.4 + g.seed, d = still * (44 + 9 * Math.sin(t * 1.7 + j * 2) + 14 * hot), tx = d ? g.x + Math.cos(a) * d : px, ty = d ? g.y + Math.sin(a) * d : py, m = 1 - Math.exp(-dt * (15 - j * 1.5)); q.x += (tx - q.x) * m; q.y += (ty - q.y) * m; px = q.x; py = q.y; });
+      }
+      if (phase === 'hold' && f.length > 1 && p > (loud ? HOLD : QUICK)) pick();
+    }
+    const disc = (x, y, r, c) => { cx.fillStyle = c; cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, 7); cx.fill(); };
+    // Every ball pulls on a coarse grid of points. The outline is where the pull crosses EDGE, drawn as a smooth path and filled with the grid's blended colours.
+    function blobs() {
+      const B = []; for (const g of f) { const z = ease(g.age), v = 1 + .06 * Math.sin(t * 2.4 + g.seed) + .09 * hot * Math.sin(t * 14 + g.seed); B.push([g.x, g.y, (52 * z * v) ** 2, g.c]); g.n.forEach((q, j) => B.push([q.x, q.y, ((TAIL[j] + 3) * z) ** 2, g.c])); }
+      const px = img.data;
+      for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) {
+        const x = (i - 1) * G, y = (j - 1) * G; let s = 0, z = 1e-9, r = 0, g = 0, b = 0;
+        for (const [bx, by, rr, c] of B) { const dx = x - bx, dy = y - by, v = rr / (dx * dx + dy * dy + 1), q = v * v * v; s += v; z += q; r += q * c[0]; g += q * c[1]; b += q * c[2]; }
+        const l = (.8 + .2 * clamp((s - EDGE) / .5)) / z; px[k * 4] = r * l; px[k * 4 + 1] = g * l; px[k * 4 + 2] = b * l; px[k * 4 + 3] = 255;
+        D[k] = i && j && i < nx - 1 && j < ny - 1 ? 1 / Math.sqrt(s + 1e-9) : 1e4;
+      }
+      tx.putImageData(img, 0, 0);
+      const to = new Map(), at = new Map(), cross = (id, a, b) => { if (!at.has(id)) { const q = (RIM - D[a]) / (D[b] - D[a]); at.set(id, [((a % nx) + ((b % nx) - (a % nx)) * q - 1) * G, (Math.floor(a / nx) + (Math.floor(b / nx) - Math.floor(a / nx)) * q - 1) * G]); } };
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        const a = j * nx + i, c = [a, a + 1, a + nx + 1, a + nx], e = [a * 2, (a + 1) * 2 + 1, (a + nx) * 2, a * 2 + 1], n = c.map((k) => D[k] < RIM); if (n[0] === n[1] && n[1] === n[2] && n[2] === n[3]) continue;
+        for (let k = 0; k < 4; k++) if (n[k] && !n[(k + 1) % 4]) { let m = (k + 1) % 4; while (n[m] || !n[(m + 1) % 4]) m = (m + 1) % 4; cross(e[k], c[k], c[(k + 1) % 4]); cross(e[m], c[m], c[(m + 1) % 4]); to.set(e[k], e[m]); }
+      }
+      cx.save(); cx.beginPath();
+      while (to.size) { const l = []; let k = to.keys().next().value; while (to.has(k)) { l.push(at.get(k)); const n = to.get(k); to.delete(k); k = n; } l.forEach((a, i) => { const b = l[(i + 1) % l.length], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (i) cx.quadraticCurveTo(...a, mx, my); else cx.moveTo(mx, my); }); const a = l[0], b = l[1 % l.length]; cx.quadraticCurveTo(...a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+      cx.clip(); cx.imageSmoothingQuality = 'high'; cx.drawImage(tint, -1.5 * G, -1.5 * G, nx * G, ny * G); cx.restore();
+    }
+    function draw() {
+      cx.setTransform(scale, 0, 0, scale, 0, 0); cx.fillStyle = BG; cx.fillRect(0, 0, w, h); if (phase === 'hold') return blobs(); if (!win) return;
+      const { x, y, hex, c } = win, k = ease(p / .5), a = clamp(p * 2 - .6); disc(x, y, 58 + ease(p / .8) * 1430, hex);
+      for (let j = 0; j < 3; j++) { const q = (t * .45 + j / 3) % 1; cx.strokeStyle = `rgba(${c.map((n) => Math.round(n * .78))},${(1 - q) * a})`; cx.lineWidth = 16 * (1 - q); cx.beginPath(); cx.arc(x, y, 62 + q * 230, 0, 7); cx.stroke(); }
+      disc(x, y, 68 * k, BG); disc(x, y, 54 * k, hex);
+    }
+    const frame = (now) => { const dt = last ? Math.max(0, Math.min(.2, (now - last) / 1000)) : 0; last = now; step(dt); draw(); };
+    const loop = (now) => { raf = requestAnimationFrame(loop); frame(now); };
+    const spare = setInterval(() => { const now = performance.now(); if (now - last > 150) frame(now); }, 50); // if the phone stops handing out animation frames, carry on anyway
+    // When the phone itself interrupts a touch the fingers are still down, so their blobs stay put and the pick goes ahead. They clear on the next fresh touch.
+    const touch = (e) => { e.preventDefault(); if (e.type === 'touchcancel') return; if (e.type === 'touchstart' && e.touches.length === e.changedTouches.length && phase === 'hold') { f = []; go('idle'); } for (const q of e.changedTouches) ({ touchstart: add, touchmove: move, touchend: up })[e.type](q.identifier, q.clientX, q.clientY); };
+    const mouse = (e) => { if (e.pointerType === 'mouse' && !(e.button > 0)) ({ pointerdown: add, pointermove: move, pointerup: up })[e.type]('mouse', e.clientX, e.clientY); };
+    const ev = { touchstart: touch, touchmove: touch, touchend: touch, touchcancel: touch, pointerdown: mouse, pointermove: mouse, pointerup: mouse, contextmenu: (e) => e.preventDefault() };
+    for (const k in ev) box.addEventListener(k, ev[k], { passive: false }); addEventListener('resize', size);
+    size(); go('idle'); raf = requestAnimationFrame(loop);
+    return { stop() { cancelAnimationFrame(raf); clearInterval(spare); removeEventListener('resize', size); for (const k in ev) box.removeEventListener(k, ev[k]); cv.remove(); }, get phase() { return phase; }, get fingers() { return f.map((g) => [g.x, g.y]); } };
+  };
+})();

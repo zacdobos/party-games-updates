@@ -1,0 +1,248 @@
+// The shared rooms and every game people play on their own phones.
+// Runs in Node (server.js) and inside the Android app (android/assets/host.html), so it touches no network or files.
+// Each game is a generator: it yields a screen, and gets everyone's answers back when they're in or time is up.
+function Engine({ content, base, tvAddress, speed = 1 }) {
+  const COLORS = ['#FF6A55', '#FFD23F', '#FFA9D0', '#5CCB90', '#BBA6FF', '#F5EEDF', '#8FD0F5', '#F59A4A', '#B9D66B', '#C9C7CE'], LETTERS = 'ABCDEFGHIJLMNOPRSTW', CATS = 6;
+  const rooms = new Map();
+  class Bad extends Error {}
+  const rnd = (n) => { const a = new Uint32Array(1), top = 4294967296 - (4294967296 % n); do crypto.getRandomValues(a); while (a[0] >= top); return a[0] % n; };
+  const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(the|a|an)\s+(?=\S)/, '').replace(/[^a-z0-9]/g, '');
+  // Deal from a shuffled deck, so nothing repeats until the deck runs out.
+  const draw = (r, key, n) => { const out = []; while (out.length < n) { if (!r.decks[key] || !r.decks[key].length) r.decks[key] = shuffle(key === 'letters' ? [...LETTERS] : content[key]); const c = r.decks[key].pop(); if (!out.includes(c)) out.push(c); } return out; };
+
+  // ---------- rooms
+  function makeRoom() {
+    let code; do code = Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[rnd(19)]).join(''); while (rooms.has(code));
+    const r = { code, players: [], tvs: new Set(), s: { phase: 'lobby' }, k: 0, game: null, gen: null, decks: {}, nextId: 0, used: Date.now() }; rooms.set(code, r); return r;
+  }
+  const online = (r) => r.players.filter((p) => p.streams.size || Date.now() - p.seen < 8000);
+  const host = (r) => { const on = online(r); return on[0] || r.players[0] || null; };
+  const byId = (r, id) => r.players.find((p) => p.id === id), nameOf = (r, id) => (byId(r, id) || { name: 'Someone' }).name;
+  function addPlayer(r, name) { const taken = r.players.map((p) => p.color), p = { id: r.nextId++, token: token(), name, color: COLORS.find((c) => !taken.includes(c)) || COLORS[r.nextId % COLORS.length], score: 0, streams: new Set(), seen: Date.now() }; r.players.push(p); return p; }
+
+  // ---------- running a game
+  function screen(r, s) {
+    clearTimeout(r.timer); r.s = s; r.k++; r.a = {}; r.done = {}; r.at = {}; r.votes = {}; r.ends = s.ms ? Date.now() + s.ms * speed : 0;
+    if (s.ms) r.timer = setTimeout(() => advance(r), (s.ms + (s.phase === 'ask' ? 700 : 0)) * speed); // small grace for the last typed words
+    push(r);
+  }
+  function advance(r) { if (!r.gen) return; const x = r.gen.next(r.a); if (x.done) { r.gen = null; screen(r, { phase: 'final', pub: { scored: !GAMES[r.game].unscored, ...x.value } }); } else screen(r, x.value); }
+  // Move on early once everyone who has to answer, and is still connected, has. With all, it waits for phones that have gone to sleep too.
+  function settle(r) {
+    if (r.s.phase !== 'ask') return false; const need = (r.s.all ? r.players : online(r)).filter((p) => !r.s.who || r.s.who.includes(p.id));
+    if (!need.length ? !(r.s.who && !r.s.who.some((id) => byId(r, id))) : !need.every((p) => r.done[p.id])) return false; advance(r); return true;
+  }
+  const ask = (kind, ms, pub, more) => ({ phase: 'ask', kind, ms, pub, ...more }), show = (kind, pub, more) => ({ phase: 'show', kind, pub, ...more });
+  const pay = (r, gain) => { for (const id in gain) { const p = byId(r, +id); if (p) p.score += gain[id]; } return gain; };
+  const fast = (r, a, right) => { const g = {}; for (const id in a) g[id] = a[id] === right ? 500 + Math.round((r.at[id] || 0) * 50) * 10 : 0; return g; };
+  const tally = (a, n) => { const t = Array(n).fill(0); Object.values(a).forEach((i) => t[i]++); return t; };
+  const ids = (r) => online(r).map((p) => p.id), faces = (r, l) => ({ opts: l.map((id) => nameOf(r, id)), cols: l.map((id) => (byId(r, id) || {}).color) });
+  // Same thing written twice becomes one option with two authors.
+  const merge = (a) => { const m = {}; for (const id in a) { const n = norm(a[id]) || a[id]; if (a[id]) (m[n] = m[n] || { text: a[id], by: [] }).by.push(+id); } return Object.values(m); };
+  const own = (opts) => { const no = {}; opts.forEach((o, i) => o.by.forEach((id) => { no[id] = i; })); return no; };
+
+  // The rules go up on every screen first, until the host starts. Playing the same game again skips them.
+  function* explained(g, r) { yield show('how', { btn: 'Start' }); return yield* g.run(r); }
+
+  const GAMES = {
+    quiz: { min: 1, *run(r) {
+      for (const [i, q] of draw(r, 'quiz', 8).entries()) {
+        const opts = shuffle(q.a), right = opts.indexOf(q.a[0]), pub = { n: i + 1, of: 8, title: q.q, opts };
+        const picks = yield ask('choose', 20000, pub); yield show('opts', { ...pub, right, picks, gain: pay(r, fast(r, picks, right)) }, { ms: 6000 });
+      }
+    } },
+    sound: { min: 1, *run(r) {
+      for (const [i, name] of draw(r, 'sounds', 8).entries()) {
+        const opts = shuffle([name, ...shuffle(content.sounds.filter((x) => x !== name)).slice(0, 3)]), right = opts.indexOf(name), pub = { n: i + 1, of: 8, title: "What's that sound?", opts, sound: content.sounds.indexOf(name) };
+        const picks = yield ask('choose', 20000, pub); yield show('opts', { ...pub, right, picks, gain: pay(r, fast(r, picks, right)) }, { ms: 6000 });
+      }
+    } },
+    letter: { min: 2, *run(r) {
+      for (let n = 1; n <= 2; n++) {
+        const letter = draw(r, 'letters', 1)[0], cats = draw(r, 'categories', CATS);
+        const a = yield ask('list', 90000, { n, of: 2, letter, cats });
+        for (let ci = 0; ci < CATS; ci++) {
+          const judge = () => { // recalculated live, because people vote while it's on screen
+            const list = r.players.map((p) => ({ id: p.id, text: (a[p.id] || [])[ci] || '' })), seen = {}; list.forEach((x) => { const k = norm(x.text); if (k) seen[k] = (seen[k] || 0) + 1; });
+            return list.map((x) => {
+              const k = norm(x.text), votes = Object.keys(r.votes[x.id] || {}).map(Number), voters = online(r).filter((p) => p.id !== x.id).length;
+              const starts = k[0] === letter.toLowerCase() || (x.text.trim()[0] || '').toUpperCase() === letter; // "The Lion King" counts for L and for T
+              const why = !k ? 'No answer' : !starts ? 'Wrong letter' : seen[k] > 1 ? 'Same answer' : votes.length && votes.length * 2 > voters ? 'Rejected' : ''; return { ...x, ok: !why, why, votes };
+            });
+          };
+          yield { phase: 'review', pub: { n, of: 2, letter, cats, ci, last: ci === CATS - 1 }, judge };
+          pay(r, Object.fromEntries(judge().filter((x) => x.ok).map((x) => [x.id, 1])));
+        }
+      }
+    } },
+    most: { min: 3, *run(r) {
+      for (const [i, q] of draw(r, 'most', 8).entries()) {
+        const l = ids(r), pub = { n: i + 1, of: 8, title: `Who's most likely to ${q}?`, ...faces(r, l) }, picks = yield ask('choose', 30000, pub), t = tally(picks, l.length), top = Math.max(...t), gain = {};
+        for (const id in picks) gain[id] = top > 1 && t[picks[id]] === top ? 1 : 0; yield show('opts', { ...pub, top: t.map((x) => x > 0 && x === top), picks, gain: pay(r, gain) });
+      }
+    } },
+    wyr: { min: 2, *run(r) {
+      for (const [i, opts] of draw(r, 'wyr', 8).entries()) {
+        const pub = { n: i + 1, of: 8, title: 'Would you rather...', opts }, picks = yield ask('choose', 30000, pub), t = tally(picks, 2), top = Math.max(...t), gain = {};
+        for (const id in picks) gain[id] = t[0] !== t[1] && t[picks[id]] === top ? 1 : 0; yield show('opts', { ...pub, top: t.map((x) => x === top), picks, gain: pay(r, gain) });
+      }
+    } },
+    higher: { min: 1, *run(r) {
+      const set = draw(r, 'higher', 1)[0], it = shuffle(set.items).slice(0, 11), opts = set.unit === '' ? ['Later', 'Earlier'] : set.unit === 'million' ? ['More', 'Fewer'] : ['Higher', 'Lower'];
+      const val = (x) => (set.unit === '' ? String(x.v) : `${x.v.toLocaleString('en-GB')} ${set.unit}`);
+      for (let i = 1; i <= 10; i++) {
+        const right = it[i].v > it[i - 1].v ? 0 : 1, pub = { n: i, of: 10, title: it[i].name, sub: `${it[i - 1].name}: ${val(it[i - 1])}`, opts }, picks = yield ask('choose', 15000, { ...pub, note: set.ask }), gain = {};
+        for (const id in picks) gain[id] = picks[id] === right ? 1 : 0; yield show('opts', { ...pub, big: val(it[i]), right, picks, gain: pay(r, gain) }, { ms: 5000 });
+      }
+    } },
+    bluff: { min: 3, *run(r) {
+      for (const [i, [fact, truth]] of draw(r, 'bluff', 5).entries()) {
+        const pub = { n: i + 1, of: 5, title: fact }, lies = yield ask('text', 60000, { ...pub, ph: 'Your fake answer' });
+        const o = shuffle([{ text: truth, by: [], real: true }, ...merge(lies).filter((x) => norm(x.text) !== norm(truth))]), right = o.findIndex((x) => x.real), opts = o.map((x) => x.text), gain = {};
+        const picks = yield ask('choose', 40000, { ...pub, opts }, { not: own(o) });
+        for (const id in picks) { if (picks[id] === right) gain[id] = (gain[id] || 0) + 2; else o[picks[id]].by.forEach((b) => { gain[b] = (gain[b] || 0) + 1; }); }
+        yield show('opts', { ...pub, opts, right, picks, by: o.map((x) => x.by), gain: pay(r, gain) });
+      }
+    } },
+    // Mafia. Nothing secret goes in pub, because the TV shows that.
+    town: { min: 5, max: 30, unscored: true, *run(r) {
+      const l = r.players.filter((p) => p.streams.size || Date.now() - p.seen < 300000).map((p) => p.id), m = l.length > 10 ? Math.max(3, Math.floor(l.length / 4)) : l.length > 6 ? 2 : 1, part = {}, name = {}, out = new Set(); let saved = null, last = '';
+      shuffle(l).forEach((id, i) => { part[id] = i < m ? 'mafia' : i === m ? 'the doctor' : i === m + 1 ? 'the detective' : 'a villager'; }); l.forEach((id) => { name[id] = nameOf(r, id); });
+      const alive = () => l.filter((id) => !out.has(id) && byId(r, id)), bad = () => alive().filter((id) => part[id] === 'mafia'), over = () => !bad().length || bad().length * 2 >= alive().length;
+      const each = (f) => Object.fromEntries(l.map((id) => [id, f(id)])), names = (a) => new Intl.ListFormat('en-GB').format(a.map((id) => name[id])), pals = (id) => bad().filter((x) => x !== id), top = (a) => { const t = {}; a.forEach((x) => { t[x] = (t[x] || 0) + 1; }); const best = Math.max(...Object.values(t)); return a.length ? Object.keys(t).filter((x) => t[x] === best).map(Number) : []; };
+      const JOB = { mafia: 'Pick someone to get rid of each night', 'the doctor': 'Save one person each night', 'the detective': 'Check one person each night', 'a villager': 'Work out who the mafia are' };
+      yield show('word', { title: 'Everyone has a part to play', sub: "Look at your own phone and don't let anyone see", btn: 'Start the first night', plain: true }, { each: each((id) => ({ title: 'Keep this to yourself', sub: JOB[part[id]] + (part[id] === 'mafia' && m > 1 ? `. You're with ${names(pals(id))}` : ''), word: `You're ${part[id]}` })) });
+      for (let n = 1; !over(); n++) {
+        const a = alive(), team = bad(), q = { mafia: ["You're mafia. Who goes tonight?", team.length > 1 ? "The most picked goes. You can see each other's picks" : ''], 'the doctor': ["You're the doctor. Who do you save?", saved !== null && a.includes(saved) ? `You can't save ${name[saved]} twice in a row` : ''], 'the detective': ["You're the detective. Who do you check?", ''], 'a villager': ["You're a villager. Who do you suspect?", ''] };
+        const picks = yield ask('choose', 60000, { title: `Night ${n}`, sub: 'Everyone taps a name on their own phone', wait: "You're out. Don't give anything away", dark: true, ...faces(r, a) }, { all: true, who: a, team, not: Object.fromEntries(a.map((id) => [id, (part[id] === 'mafia' ? team : part[id] === 'the doctor' ? [saved] : [id]).map((x) => a.indexOf(x))])), each: each((id) => (out.has(id) ? {} : { title: q[part[id]][0], sub: q[part[id]][1] })) });
+        const pick = (id) => (picks[id] === undefined ? null : a[picks[id]]), from = (p) => a.filter((id) => part[id] === p && pick(id) !== null).map(pick), hits = top(from('mafia')), hit = hits.length ? hits[rnd(hits.length)] : null, safe = from('the doctor')[0], gone = hit !== null && hit !== safe && byId(r, hit) ? hit : null, sus = top(from('a villager')).filter((id) => id !== gone);
+        saved = safe === undefined ? null : safe; if (gone !== null) out.add(gone);
+        const note = (id) => { const x = pick(id); if (id === gone) return "You're out"; if (!a.includes(id)) return "You're out"; if (x === null) return "You didn't pick anyone"; return part[id] === 'mafia' ? (hit === x ? `You went for ${name[x]}` : `The mafia went for ${name[hit]}`) : part[id] === 'the doctor' ? `You saved ${x === id ? 'yourself' : name[x]}` : part[id] === 'the detective' ? `${name[x]} ${part[x] === 'mafia' ? 'is' : "isn't"} mafia` : `You suspected ${name[x]}`; };
+        yield show('word', { title: gone === null ? 'Everyone made it through the night' : `${name[gone]} didn't make it through the night`, sub: [gone === null ? '' : `${name[gone]} was ${part[gone]}.`, sus.length === 1 ? `The villagers suspect ${name[sus[0]]} most.` : '', over() ? '' : 'Talk it over, then vote.'].filter(Boolean).join(' '), btn: over() ? 'See who won' : 'Start the vote', plain: true }, { each: each((id) => ({ word: note(id) })) });
+        if (over()) break;
+        const b = alive(), f = faces(r, b), pub = { title: 'Who gets voted out?', sub: 'A tie means nobody goes', wait: "You're out. Don't give anything away", opts: [...f.opts, 'Nobody'], cols: [...f.cols, '#F5EEDF'] }, votes = yield ask('choose', 60000, pub, { all: true, who: b, not: Object.fromEntries(b.map((id, i) => [id, i])) });
+        const w = top(Object.values(votes)), x = w.length === 1 && w[0] < b.length ? b[w[0]] : null; if (x !== null) out.add(x);
+        yield show('opts', { ...pub, title: x === null ? 'Nobody was voted out' : `${name[x]} was ${part[x]}`, sub: x === null ? (w.length > 1 ? 'It was a tie' : '') : 'They stay quiet from now on', picks: votes, top: pub.opts.map((_, i) => w.includes(i)), btn: over() ? 'See who won' : 'Next night' });
+      }
+      return { title: bad().length ? 'The mafia win' : 'The village wins', cast: l.map((id) => ({ name: name[id], part: part[id].replace(/^\w+ (?=\w)/, ''), out: out.has(id) })) };
+    } },
+    odd: { min: 3, *run(r) {
+      let last = -1;
+      for (const [i, [topic, word]] of draw(r, 'odd', 4).entries()) {
+        const l = ids(r), pool = l.filter((id) => id !== last), out = pool[rnd(pool.length)], first = l[rnd(l.length)], head = { n: i + 1, of: 4 }; last = out;
+        yield show('word', { ...head, title: topic, sub: `Everyone says one clue out loud. ${nameOf(r, first)} goes first.`, btn: 'Vote now' }, { each: Object.fromEntries(l.map((id) => [id, id === out ? { odd: true } : { word }])) });
+        const pub = { ...head, title: "Who's the odd one out?", ...faces(r, l) }, picks = yield ask('choose', 45000, pub, { not: Object.fromEntries(l.map((id, j) => [id, j])) });
+        const right = l.indexOf(out), t = tally(picks, l.length), caught = t[right] > 0 && t.every((x, j) => j === right || x < t[right]), gain = {};
+        if (caught) { for (const id in picks) if (picks[id] === right) gain[id] = 1; } else gain[out] = 2;
+        yield show('opts', { ...pub, title: `${nameOf(r, out)} ${caught ? 'got caught' : 'got away with it'}`, sub: `The word was ${word}`, right, picks, gain: pay(r, gain) });
+      }
+    } },
+    brain: { min: 3, *run(r) {
+      for (const [i, q] of draw(r, 'brain', 8).entries()) {
+        const pub = { n: i + 1, of: 8, title: q }, a = yield ask('text', 30000, { ...pub, ph: 'Your answer' }), g = merge(a).sort((x, y) => y.by.length - x.by.length), gain = {};
+        g.forEach((x) => x.by.forEach((id) => { gain[id] = x.by.length - 1; })); yield show('rows', { ...pub, rows: g.map((x) => ({ text: x.text, ids: x.by, pts: x.by.length - 1 })), gain: pay(r, gain) });
+      }
+    } },
+    doodle: { min: 3, unscored: true, *run(r) {
+      const l = ids(r), n = l.length, steps = Math.min(n, 6), words = draw(r, 'doodle', n), chains = words.map(() => []);
+      for (let s = 0; s < steps; s++) {
+        const drawing = s % 2 === 0, each = {}; chains.forEach((c, i) => { const id = l[(i + s) % n], said = c.filter((x) => x.text).pop(); each[id] = drawing ? { title: `Draw ${said ? said.text : words[i]}` } : { pic: c[c.length - 1].pic || [] }; });
+        const a = yield ask(drawing ? 'draw' : 'text', drawing ? 75000 : 40000, { n: s + 1, of: steps, title: drawing ? 'Everyone is drawing' : 'What is this?', ph: 'Your guess' }, { who: l, each });
+        chains.forEach((c, i) => { const id = l[(i + s) % n]; c.push(drawing ? { id, pic: a[id] || [] } : { id, text: a[id] || '' }); });
+      }
+      for (const [i, c] of chains.entries()) yield show('chain', { n: i + 1, of: n, title: words[i][0].toUpperCase() + words[i].slice(1), steps: c });
+    } },
+    scale: { min: 2, *run(r) {
+      const l = shuffle(ids(r)).slice(0, 6), pairs = draw(r, 'scale', l.length);
+      for (const [i, me] of l.entries()) {
+        if (!byId(r, me)) continue; const target = 5 + rnd(91), head = { n: i + 1, of: l.length, ends: pairs[i] };
+        const c = yield ask('text', 60000, { ...head, title: 'Give a clue for this spot', wait: `${nameOf(r, me)} is thinking of a clue`, ph: 'Your clue' }, { who: [me], each: { [me]: { target } } }); if (!c[me]) continue;
+        const others = ids(r).filter((id) => id !== me); if (!others.length) continue;
+        const pub = { ...head, title: c[me], sub: `${nameOf(r, me)}'s clue` }, a = yield ask('slide', 45000, { ...pub, wait: 'Everyone is guessing your spot' }, { who: others }), gain = {}; let sum = 0, cnt = 0;
+        for (const id in a) { const d = Math.abs(a[id] - target); gain[id] = d <= 4 ? 4 : d <= 10 ? 3 : d <= 18 ? 2 : d <= 28 ? 1 : 0; sum += gain[id]; cnt++; } gain[me] = cnt ? Math.round(sum / cnt) : 0;
+        yield show('scale', { ...pub, target, marks: a, gain: pay(r, gain) });
+      }
+    } },
+    caption: { min: 3, *run(r) {
+      const l = ids(r), w = draw(r, 'doodle', l.length), d = yield ask('draw', 75000, { title: 'Everyone is drawing' }, { who: l, each: Object.fromEntries(l.map((id, i) => [id, { title: `Draw ${w[i]}` }])) });
+      const pics = shuffle(l.filter((id) => (d[id] || []).length)).slice(0, 4);
+      for (const [i, artist] of pics.entries()) {
+        const pub = { n: i + 1, of: pics.length, pic: d[artist], sub: `Drawn by ${nameOf(r, artist)}` }, c = yield ask('text', 45000, { ...pub, title: 'Write a caption', ph: 'Your caption', wait: 'Everyone is captioning your drawing' }, { who: ids(r).filter((id) => id !== artist) });
+        const o = shuffle(merge(c)); if (!o.length) continue; const opts = o.map((x) => x.text), gain = {}, no = own(o);
+        const picks = yield ask('choose', 40000, { ...pub, title: 'Which caption wins?', opts }, { not: no, who: ids(r).filter((id) => o.length > 1 || no[id] !== 0) }), t = tally(picks, o.length), top = Math.max(...t);
+        for (const id in picks) o[picks[id]].by.forEach((b) => { gain[b] = (gain[b] || 0) + 1; }); yield show('opts', { ...pub, title: 'Which caption wins?', opts, top: t.map((x) => x > 0 && x === top), picks, by: o.map((x) => x.by), gain: pay(r, gain) });
+      }
+    } },
+    beat: { min: 1, *run(r) {
+      for (const [i, bpm] of shuffle([84, 92, 100, 108, 116, 124, 132, 140, 150]).slice(0, 5).entries()) {
+        const pub = { n: i + 1, of: 5 }, a = yield ask('tap', 1500 + (16 * 60000) / bpm + 3500, { ...pub, title: 'Tap along, then keep going', bpm }), gain = {};
+        const rows = Object.keys(a).map((id) => { const e = Math.abs(a[id] / bpm - 1) * 100; gain[id] = !a[id] ? 0 : e <= 1 ? 5 : e <= 2 ? 4 : e <= 4 ? 3 : e <= 7 ? 2 : e <= 12 ? 1 : 0; return { ids: [+id], e: a[id] ? e : 999, text: a[id] ? `${a[id].toFixed(1)} BPM` : 'Lost it', pts: gain[id] }; }).sort((x, y) => x.e - y.e);
+        yield show('rows', { ...pub, title: `It was ${bpm} BPM`, rows, gain: pay(r, gain) });
+      }
+    } },
+  };
+
+  // What each kind of answer is allowed to be. Anything else is ignored.
+  const VALID = {
+    choose: (a, r, id) => (Number.isInteger(a) && a >= 0 && a < r.s.pub.opts.length && !(r.s.not && [].concat(r.s.not[id]).includes(a)) ? a : undefined),
+    text: (a) => clean(a, 60), list: (a) => (Array.isArray(a) ? Array.from({ length: CATS }, (_, i) => clean(a[i], 40)) : undefined),
+    slide: (a) => (typeof a === 'number' && a >= 0 && a <= 100 ? Math.round(a) : undefined), tap: (a) => (typeof a === 'number' && a >= 0 && a < 1000 ? a : undefined),
+    draw: (a) => { if (!Array.isArray(a) || a.length > 200) return undefined; let n = 0; for (const s of a) { if (!Array.isArray(s) || s.length < 3 || s.length % 2 === 0 || !s.every((x) => Number.isInteger(x) && x >= 0 && x <= 1000)) return undefined; n += s.length; } return n <= 12000 ? a : undefined; },
+  };
+
+  // ---------- what each screen is allowed to see
+  function view(r, me) {
+    const h = host(r), s = r.s, on = online(r), need = (id) => s.phase === 'ask' && (!s.who || s.who.includes(id));
+    const v = { code: r.code, phase: s.phase, kind: s.kind, game: r.game, k: r.k, left: r.ends ? Math.max(0, r.ends - Date.now()) : 0, timed: !!s.ms, join: `${base()}/?r=${r.code}`, tv: tvAddress(), host: h && h.id, me: me ? me.id : null, hasTv: r.tvs.size > 0,
+      players: r.players.map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, on: on.includes(p), wait: need(p.id) && (!!s.all || on.includes(p)) && !r.done[p.id] })), ...s.pub };
+    if (s.judge) v.answers = s.judge().map(({ votes, ...a }) => ({ ...a, mine: !!me && votes.includes(me.id) }));
+    if (me && s.each) Object.assign(v, s.each[me.id]);
+    if (me && s.team && s.team.includes(me.id)) v.team = s.team.filter((id) => id !== me.id && r.a[id] !== undefined).map((id) => [r.a[id], nameOf(r, id)]);
+    if (me && s.phase === 'ask') Object.assign(v, { need: need(me.id), mine: r.a[me.id] === undefined ? null : r.a[me.id], done: !!r.done[me.id], not: s.not && s.not[me.id] !== undefined ? s.not[me.id] : null });
+    return v;
+  }
+  function push(r) { r.players.forEach((p) => { if (p.streams.size) { const s = JSON.stringify(view(r, p)); p.streams.forEach((x) => x.send(s)); } }); if (r.tvs.size) { const s = JSON.stringify(view(r, null)); r.tvs.forEach((x) => x.send(s)); } }
+
+  // ---------- taps from phones
+  function act(b) {
+    // A new room takes over a TV that's open and waiting. ponytail: assumes one house; pair by code if this is ever hosted for everyone.
+    if (b.type === 'create') { const name = clean(b.name, 14); if (!name) throw new Bad('Type your name'); const r = [...rooms.values()].find((x) => x.tvs.size && !x.players.length) || makeRoom(), p = addPlayer(r, name); push(r); return { code: r.code, token: p.token }; }
+    if (b.type === 'tv') return { code: makeRoom().code };
+    if (b.type === 'latest') { const r = [...rooms.values()].filter((x) => x.players.length && online(x).length).sort((a, c) => c.used - a.used)[0]; return { code: r ? r.code : null }; }
+    const r = rooms.get(clean(b.code, 4).toUpperCase()); if (!r) throw new Bad('No room with that code'); r.used = Date.now();
+    if (b.type === 'join') {
+      const name = clean(b.name, 14); if (!name) throw new Bad('Type your name'); if (r.players.length >= (r.gen ? GAMES[r.game].max || 10 : 30)) throw new Bad('That room is full');
+      if (r.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) throw new Bad('Someone already has that name'); const p = addPlayer(r, name); push(r); return { code: r.code, token: p.token };
+    }
+    const me = r.players.find((p) => p.token === b.token); if (!me) throw new Bad('You left that room'); me.seen = Date.now();
+    const boss = host(r) === me, ph = r.s.phase, now = b.k === r.k;
+    if (b.type === 'leave') { r.players = r.players.filter((p) => p !== me); me.streams.forEach((s) => s.end()); settle(r) || push(r); }
+    else if (b.type === 'start' && boss && Object.hasOwn(GAMES, b.game) && (ph === 'lobby' || ph === 'final')) {
+      const g = GAMES[b.game]; if (online(r).length < g.min) throw new Bad(`Needs ${g.min} players`); if (online(r).length > (g.max || 10)) throw new Bad(`Up to ${g.max || 10} players`); r.players.forEach((p) => { p.score = 0; }); const again = ph === 'final' && r.game === b.game; r.game = b.game; r.gen = again ? g.run(r) : explained(g, r); advance(r);
+    } else if (b.type === 'lobby' && boss) { r.gen = null; screen(r, { phase: 'lobby' }); }
+    else if (b.type === 'answer' && ph === 'ask' && now && !r.done[me.id] && (!r.s.who || r.s.who.includes(me.id))) {
+      const a = VALID[r.s.kind](b.a, r, me.id); if (a === undefined) return {}; r.a[me.id] = a;
+      if (b.done) { r.done[me.id] = true; r.at[me.id] = Math.max(0, Math.min(1, (r.ends - Date.now()) / (r.s.ms * speed))); settle(r) || push(r); }
+    } else if (b.type === 'reject' && ph === 'review' && now && b.id !== me.id && byId(r, b.id)) { const v = (r.votes[b.id] = r.votes[b.id] || {}); if (v[me.id]) delete v[me.id]; else v[me.id] = 1; push(r); }
+    else if (b.type === 'next' && boss && now && (ph === 'review' || ph === 'show')) advance(r);
+    return {};
+  }
+
+  return {
+    MAX_BODY: 90000, rooms,
+    api(body) { try { return [200, act(JSON.parse(body))]; } catch (e) { const known = e instanceof Bad; if (!known && !(e instanceof SyntaxError)) console.error(e); return [400, { error: known ? e.message : 'Something went wrong' }]; } },
+    // sink: { send(json), end() }. Returns a function to call when the screen disconnects, or null if there's no such room or player.
+    listen(code, tok, sink) {
+      const r = rooms.get(code), p = r && tok && r.players.find((x) => x.token === tok); if (!r || (tok && !p)) return null; const set = p ? p.streams : r.tvs; set.add(sink); push(r);
+      return () => { if (!set.delete(sink)) return; if (p) { p.seen = Date.now(); push(r); setTimeout(() => { if (rooms.has(code)) settle(r) || push(r); }, 8200); } else push(r); };
+    },
+    decks: () => { const { three, forfeits, heads, dont, act: actIt, never, truths, rulesDeck, rulesNow, categories, odd, places, about } = content; return { three, forfeits, heads, dont, act: actIt, never, truths, rulesDeck, rulesNow, categories, odd, places, about, ...content.wild }; },
+    sweep() { for (const [c, r] of rooms) if (!r.tvs.size && !online(r).length && Date.now() - r.used > 3 * 3600e3) { clearTimeout(r.timer); rooms.delete(c); } },
+  };
+}
+// The join code as a small picture.
+function qrSvg(qrcode, text) { const q = qrcode(0, 'M'); q.addData(String(text).slice(0, 200)); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><path d="${d}" fill="#17131A"/></svg>`; }
+if (typeof module !== 'undefined') module.exports = { Engine, qrSvg };
