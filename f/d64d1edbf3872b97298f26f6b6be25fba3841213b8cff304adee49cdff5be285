@@ -1,0 +1,87 @@
+// Games that need one phone. Each one draws its own screen; show(), $ and go() come from app.js.
+const SOLO = (() => {
+  let decks = null; const piles = {};
+  const deal = (k) => { if (!piles[k] || !piles[k].length) { const a = decks[k].slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } piles[k] = a; } return piles[k].pop(); };
+  const frame = (k, body, foot, color) => { show(`<div class="screen"><div class="top"><h1 class="small">${GAMES[k].name}</h1><span class="right">${HOW}${X('Close')}</span></div><div class="five" style="background:${color || GAMES[k].color}">${body}</div><div id="b">${foot}</div></div>`); $('#x').onclick = () => go(''); };
+  const btn = (id, text, cream) => `<button class="big${cream ? ' cream' : ''}" id="${id}">${text}</button>`, pair = (a, b) => `<div class="pair">${a}${b}</div>`;
+  const forfeit = (k, next) => { frame(k, `<h1>${esc(deal('forfeits'))}</h1>`, btn('ok', 'Next player'), '#BBA6FF'); $('#ok').onclick = next; };
+
+  function picker() {
+    show(`<div class="picker"><h1 aria-live="polite"></h1>${HOW}${X('Close')}<button class="quiet" id="count"></button></div>`); if (!window.Native && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    let loud = store.get('countdown') !== false; const c = $('#count'), label = () => { c.textContent = `Countdown ${loud ? 'on' : 'off'}`; }; label(); c.onclick = () => { loud = !loud; store.set('countdown', loud); label(); };
+    const L = Liquid($('.picker'), (p) => { const h = $('h1'); h.textContent = { idle: 'Fingers down', hold: 'Hold on', won: 'You', unsupported: "This phone's browser can't run the finger picker" }[p]; h.style.color = p === 'won' ? '#17131A' : '#fff'; c.style.visibility = p === 'hold' ? 'hidden' : ''; }, () => loud);
+    app.querySelectorAll('.picker button').forEach((b) => { for (const t of ['pointerdown', 'touchstart']) b.addEventListener(t, (e) => e.stopPropagation()); }); $('#x').onclick = () => go('');
+    onLeave(() => { L.stop(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+  }
+  function three() {
+    let timer = 0, left = 5; frame('three', `<div class="drain"></div><h1>Name three ${esc(deal('three'))}</h1><div class="count num" id="n">5</div>`, btn('go', 'Start the clock')); onLeave(() => clearInterval(timer));
+    $('#go').onclick = () => {
+      $('.drain').animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 5000, fill: 'forwards' }); $('#b').innerHTML = pair(btn('no', 'Missed it', 1), btn('yes', 'Got three')); $('#yes').onclick = three; $('#no').onclick = () => forfeit('three', three); Sound.tick(1); buzz(30, 150);
+      timer = setInterval(() => { left--; $('#n').textContent = left; if (left) { Sound.tick(); buzz(30, 150); } else { clearInterval(timer); Sound.bad(); buzz([120, 60, 300]); } }, 1000);
+    };
+  }
+  function hot() {
+    frame('hot', `<h1>${esc(deal('categories'))}</h1><p class="say">Say one, then pass it on</p>`, btn('go', 'Start the timer')); let t = 0; onLeave(() => clearTimeout(t));
+    $('#go').onclick = () => {
+      $('#b').innerHTML = `<button class="big" disabled>Keep it moving</button>`; const total = 15000 + Math.random() * 30000, t0 = performance.now();
+      const tick = () => { const q = (performance.now() - t0) / total; if (q >= 1) { Sound.boom(); buzz([500, 60, 300]); frame('hot', '<h1 style="font-size:96px">Boom</h1><p class="say">Whoever is holding the phone loses</p>', pair(btn('f', 'Forfeit', 1), btn('n', 'Next round')), '#FF6A55'); $('#n').onclick = hot; $('#f').onclick = () => forfeit('hot', hot); return; } Sound.tick(); buzz(25, 110 + 120 * q); t = setTimeout(tick, 900 - 720 * q); }; tick();
+    };
+  }
+  function last(n) {
+    if (!n) { show(`<div class="screen"><div class="top"><h1 class="small">Last Tap</h1><span class="right">${HOW}${X('Close')}</span></div><h1 style="padding:8px">How many players?</h1><div class="zones" style="grid-template-columns:1fr 1fr">${[2, 3, 4, 5, 6].map((i) => `<button class="zone" data-n="${i}" style="background:${CARD[i - 2]};${i === 6 ? 'grid-column:span 2' : ''}">${i}</button>`).join('')}</div></div>`); $('#x').onclick = () => go(''); app.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => last(+b.dataset.n); }); return; }
+    show(`<div class="screen"><div class="top"><h1 class="small" id="say">Wait for the colours</h1>${X('Close')}</div><div class="zones live" style="grid-template-columns:repeat(${n > 3 ? 2 : 1},1fr)">${Array.from({ length: n }, (_, i) => `<div class="zone off" data-z="${i}" style="background:${CARD[i]};${n === 5 && i === 4 ? 'grid-column:span 2' : ''}"></div>`).join('')}</div><div id="b" class="pair" style="visibility:hidden">${btn('c', 'Change players', 1)}${btn('r', 'Again')}</div></div>`);
+    const z = [...app.querySelectorAll('.zone')], hit = []; let live = false, over = false; const say = (i, t) => { z[i].textContent = t; };
+    const end = (loser, why) => { over = true; clearTimeout(t); z.forEach((e, i) => e.classList.toggle('off', i !== loser)); say(loser, why); $('#say').textContent = why === 'Too soon' ? 'Somebody jumped' : 'Slowest finger'; Sound.bad(); buzz([90, 60, 350]); $('#b').style.visibility = ''; };
+    let t = setTimeout(() => { live = true; z.forEach((e) => e.classList.remove('off')); $('#say').textContent = 'Now'; Sound.good(); buzz(150); }, 2000 + Math.random() * 5000); onLeave(() => clearTimeout(t));
+    z.forEach((e, i) => { e.onpointerdown = (ev) => { ev.preventDefault(); if (over || hit.includes(i)) return; if (!live) return end(i, 'Too soon'); hit.push(i); say(i, hit.length); e.classList.add('off'); buzz(35, 180); if (hit.length === n - 1) end(z.findIndex((_, j) => !hit.includes(j)), 'Last'); }; });
+    $('#x').onclick = () => go(''); $('#r').onclick = () => last(n); $('#c').onclick = () => last();
+  }
+  // A minute of cards with "Skip" and "Got it".
+  function minute(k, start, card) {
+    let left = 60, score = 0, timer = 0; frame(k, `<h1>${start}</h1><div class="count num">60</div>`, btn('go', 'Start the minute')); onLeave(() => clearInterval(timer));
+    const next = () => { $('#card').innerHTML = card(); }, stop = () => { clearInterval(timer); Sound.bad(); buzz([120, 60, 400]); frame(k, `<h1>Time's up</h1><div><div class="count num">${score}</div></div>`, btn('n', 'Next player')); $('#n').onclick = () => minute(k, start, card); };
+    $('#go').onclick = () => {
+      $('.five').innerHTML = `<div id="card"></div><div class="row"><span class="big-num num" id="n">60</span><span class="big-num num" id="s">0</span></div>`; $('#b').innerHTML = pair(btn('skip', 'Skip', 1), btn('yes', 'Got it')); next();
+      $('#skip').onclick = () => { buzz(30, 120); next(); }; $('#yes').onclick = () => { score++; $('#s').textContent = score; Sound.good(); buzz(50); next(); };
+      timer = setInterval(() => { left--; $('#n').textContent = left; if (!left) stop(); else if (left <= 10) { Sound.tick(); buzz(30, 150); } }, 1000);
+    };
+  }
+  const dont = () => minute('dont', 'Describe the word without saying the ones under it', () => { const c = deal('dont'); return `<h1>${esc(c.w)}</h1><p class="bans">${c.no.map(esc).join('<br>')}</p>`; });
+  const act = () => minute('act', 'Act it out. No talking, no noises', () => `<h1>${esc(deal('act'))}</h1>`);
+  function head() {
+    frame('head', '<h1>Hold the phone on your forehead, screen facing out</h1><p class="say">Everyone else describes the word and you guess it. Tilt down when you get it, up to skip</p>', btn('go', "I'm ready"));
+    $('#go').onclick = async () => {
+      if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission().catch(() => {});
+      show(`<div class="head"><div class="turn"><button class="hit" id="skip" aria-label="Skip"></button><button class="hit" id="yes" aria-label="Got it"></button><span class="big-num num" id="n"></span><h1 id="w" aria-live="polite">3</h1></div></div>`);
+      const list = [], box = $('.head'), turn = $('.turn'); let word = '', armed = false, on = false, left = 60, count = 3, timer = 0, back = 0;
+      const next = () => { word = deal('heads'); $('#w').textContent = word; box.style.background = GAMES.head.color; on = true; };
+      const mark = (ok) => { if (!on) return; on = false; list.push([word, ok]); $('#w').textContent = ok ? 'Got it' : 'Skip'; box.style.background = ok ? '#5CCB90' : '#FF6A55'; if (ok) Sound.good(); buzz(ok ? [60, 50, 120] : 60); back = setTimeout(next, 900); };
+      const move = (e) => { const g = e.accelerationIncludingGravity; if (!g || g.z == null) return; if (Math.abs(g.x) > 4) turn.classList.toggle('flip', g.x < 0); if (Math.abs(g.z) < 4) armed = true; else if (armed && Math.abs(g.z) > 6.5) { armed = false; mark(g.z < 0); } };
+      addEventListener('devicemotion', move); $('#yes').onclick = () => mark(true); $('#skip').onclick = () => mark(false);
+      const done = () => { clearInterval(timer); clearTimeout(back); if (on) list.push([word, false]); Sound.bad(); buzz([120, 60, 400]); show(`<div class="screen"><div class="top"><h1>${list.filter((x) => x[1]).length} right</h1>${X('Close')}</div><div class="scroll">${list.map(([w, ok]) => `<div class="ans row${ok ? '' : ' dim'}" style="background:#5CCB90"><b>${esc(w)}</b></div>`).join('')}</div>${btn('n', 'Next player')}</div>`); $('#x').onclick = () => go(''); $('#n').onclick = head; };
+      onLeave(() => { clearInterval(timer); clearTimeout(back); removeEventListener('devicemotion', move); });
+      timer = setInterval(() => { if (count > 0) { count--; if (count) { $('#w').textContent = count; Sound.tick(); buzz(30, 150); } else { next(); $('#n').textContent = left; Sound.good(); } return; } left--; $('#n').textContent = left; if (!left) done(); else if (left <= 10) Sound.tick(); }, 1000); Sound.tick();
+    };
+  }
+  function never() { frame('never', `<h1>Never have I ever ${esc(deal('never'))}</h1>`, btn('n', 'Next one')); $('#n').onclick = never; }
+  function truth() {
+    show(`<div class="screen"><div class="top"><h1 class="small">Truth or Dare</h1><span class="right">${HOW}${X('Close')}</span></div><div class="zones" style="grid-template-columns:1fr"><button class="zone" id="t" style="background:#8FD0F5">Truth</button><button class="zone" id="d" style="background:#FF6A55">Dare</button></div></div>`); $('#x').onclick = () => go('');
+    const card = (deck, c) => { buzz(35, 150); frame('truth', `<h1>${esc(deal(deck))}</h1>`, btn('n', 'Next player'), c); $('#n').onclick = truth; }; $('#t').onclick = () => card('truths', '#8FD0F5'); $('#d').onclick = () => card('forfeits', '#FF6A55');
+  }
+  let kept = []; // rules in force
+  function rules() {
+    const lasting = kept.length < 5 && Math.random() < .4, text = deal(lasting ? 'rulesDeck' : 'rulesNow'); frame('rules', `<h1${text.length > 70 ? ' style="font-size:36px"' : ''}>${esc(text)}</h1><p class="say">${lasting ? 'This one stays' : ''}</p>`, pair(btn('l', `Rules in play: ${kept.length + (lasting ? 1 : 0)}`, 1), btn('n', 'Next card')), lasting ? '#FFD23F' : '#F5EEDF'); if (lasting) kept.push(text); buzz(lasting ? [50, 60, 90] : 35, 200);
+    $('#n').onclick = rules; $('#l').onclick = ruleList;
+  }
+  function ruleList() { show(`<div class="screen"><div class="top"><h1>Rules in play</h1>${X('Close')}</div><div class="scroll">${kept.map((k, i) => `<div class="ans row" style="background:#FFD23F"><b style="font-size:19px">${esc(k)}</b><button data-i="${i}">Remove</button></div>`).join('') || '<p style="padding:8px;color:#BDBBC4">None yet</p>'}</div>${btn('n', 'Next card')}</div>`); $('#x').onclick = () => { kept = []; go(''); }; $('#n').onclick = rules; app.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { kept.splice(+b.dataset.i, 1); ruleList(); }; }); }
+  function spin() {
+    show(`<div class="picker spin" style="background:${GAMES.spin.color}"><h1 style="color:#17131A">Spin it</h1>${HOW}${X('Close')}<svg viewBox="-100 -100 200 200" id="a" aria-label="Arrow"><path d="M0-92L42-26H18V84a8 8 0 0 1-8 8h-20a8 8 0 0 1-8-8V-26h-24z" fill="#17131A"/></svg></div>`);
+    const a = $('#a'), box = $('.spin'); let ang = 0, v = 0, raf = 0, prev = 0, notch = 0, grab = null, moving = false; const dir = (e) => { const r = box.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+    const loop = (now) => { const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (moving) { ang += v * dt; v *= Math.exp(-dt * .75); if (Math.abs(v) < 14) { moving = false; v = 0; Sound.good(); buzz([80, 60, 300]); } const k = Math.floor(ang / 30); if (k !== notch) { notch = k; Sound.tick(); buzz(18, 130); } } a.style.transform = `rotate(${ang}deg)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); onLeave(() => cancelAnimationFrame(raf));
+    box.onpointerdown = (e) => { if (e.target.closest('.x') || moving) return; box.setPointerCapture(e.pointerId); grab = { d: dir(e), t: e.timeStamp, v: 0 }; };
+    box.onpointermove = (e) => { if (!grab) return; let d = dir(e) - grab.d; d = ((d + 540) % 360) - 180; const dt = Math.max(1, e.timeStamp - grab.t) / 1000; ang += d; grab.v += (d / dt - grab.v) * .4; grab.d = dir(e); grab.t = e.timeStamp; };
+    box.onpointerup = box.onpointercancel = () => { if (!grab) return; const s = Math.sign(grab.v) || 1; v = s * (900 + Math.random() * 900 + Math.min(900, Math.abs(grab.v))); grab = null; moving = true; }; $('#x').onclick = () => go('');
+  }
+  const run = { picker, three, hot, last: () => last(), head, dont, act, never, truth, rules, spin };
+  return async (k) => { if (!decks && k !== 'picker' && k !== 'spin') { try { decks = await (await fetch('/decks')).json(); } catch { return go(''); } if (location.hash !== '#' + k) return; } run[k](); if (!(store.get('seen') || []).includes(k)) howTo(k); };
+})();
