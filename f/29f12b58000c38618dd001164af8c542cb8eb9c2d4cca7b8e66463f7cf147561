@@ -1,0 +1,2636 @@
+// Quick Quiz: question | right answer | three wrong ones
+const quiz = `
+Which planet is closest to the Sun?|Mercury|Venus|Mars|Earth
+How many hearts does an octopus have?|Three|One|Two|Eight
+What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth
+Which metal is liquid at room temperature?|Mercury|Lead|Tin|Zinc
+How many strings does a standard violin have?|Four|Five|Six|Three
+What is the largest ocean?|Pacific|Atlantic|Indian|Arctic
+Who painted the Mona Lisa?|Leonardo da Vinci|Michelangelo|Raphael|Caravaggio
+What is the main ingredient in hummus?|Chickpeas|Lentils|Broad beans|Aubergine
+Which country gave the Statue of Liberty to the USA?|France|Britain|Spain|Italy
+How many sides does a heptagon have?|Seven|Six|Eight|Nine
+What is a baby kangaroo called?|A joey|A kit|A cub|A calf
+Which band released Abbey Road?|The Beatles|The Rolling Stones|Pink Floyd|The Who
+What is the hardest natural substance?|Diamond|Quartz|Steel|Granite
+In which city is the Colosseum?|Rome|Athens|Naples|Istanbul
+How many players does a football team have on the pitch?|Eleven|Ten|Twelve|Nine
+Which gas do plants take in from the air?|Carbon dioxide|Oxygen|Nitrogen|Helium
+What is the smallest country in the world?|Vatican City|Monaco|San Marino|Malta
+Who wrote Romeo and Juliet?|William Shakespeare|Charles Dickens|Christopher Marlowe|John Milton
+What is the currency of Japan?|Yen|Won|Yuan|Baht
+Which animal is the tallest?|Giraffe|Elephant|Camel|Moose
+How many keys are on a full-size piano?|88|76|96|64
+Which country invented pizza as we know it?|Italy|Greece|USA|France
+What is the chemical symbol for gold?|Au|Ag|Go|Gd
+Which is the longest bone in the human body?|Thigh bone|Shin bone|Upper arm|Collarbone
+What colour do you get by mixing blue and yellow paint?|Green|Purple|Orange|Brown
+Which city hosted the 2012 Summer Olympics?|London|Beijing|Rio de Janeiro|Athens
+How many minutes are in a day?|1,440|1,240|2,400|1,680
+Which fruit has its seeds on the outside?|Strawberry|Kiwi|Fig|Raspberry
+What is the capital of Canada?|Ottawa|Toronto|Vancouver|Montreal
+Which spirit is made from the agave plant?|Tequila|Rum|Gin|Vodka
+Who sang Rolling in the Deep?|Adele|Duffy|Amy Winehouse|Leona Lewis
+What does DJ stand for?|Disc jockey|Digital jam|Dance jockey|Disc juggler
+How many teeth does a full adult mouth have?|32|28|36|30
+Which sea creature has no brain?|Jellyfish|Octopus|Squid|Seahorse
+What is the tallest mountain above sea level?|Everest|K2|Kilimanjaro|Mont Blanc
+Which country is home to the kiwi bird?|New Zealand|Australia|South Africa|Fiji
+What is sushi rice seasoned with?|Rice vinegar|Soy sauce|Fish sauce|Lemon juice
+In which country would you find Machu Picchu?|Peru|Mexico|Chile|Bolivia
+What is the fastest land animal?|Cheetah|Lion|Greyhound|Pronghorn
+How many colours are traditionally in a rainbow?|Seven|Six|Eight|Five
+Which instrument has pedals, strings and hammers?|Piano|Harp|Organ|Harpsichord
+What is the name of the fairy in Peter Pan?|Tinker Bell|Thumbelina|Titania|Flora
+Which planet is known as the Red Planet?|Mars|Jupiter|Venus|Saturn
+What do you call a group of lions?|A pride|A pack|A herd|A colony
+Which country has the most people?|India|China|USA|Indonesia
+What is the main ingredient in guacamole?|Avocado|Lime|Tomato|Green pepper
+Which chess piece moves only diagonally?|Bishop|Rook|Knight|King
+In what year did the Titanic sink?|1912|1905|1918|1921
+What is frozen carbon dioxide called?|Dry ice|Black ice|Hard frost|Permafrost
+Which European city is known for its canals and gondolas?|Venice|Amsterdam|Bruges|Copenhagen
+How many zeros are in a million?|Six|Five|Seven|Nine
+What type of animal is a Komodo dragon?|Lizard|Snake|Crocodile|Turtle
+Which country does feta cheese come from?|Greece|Italy|Turkey|Cyprus
+Who is Batman's butler?|Alfred|Jeeves|Jarvis|Lurch
+What does BPM stand for in music?|Beats per minute|Bass per measure|Bars per minute|Beats per measure
+Which organ pumps blood round the body?|Heart|Lungs|Liver|Kidneys
+What is the capital of Spain?|Madrid|Barcelona|Seville|Valencia
+Which nut is used to make marzipan?|Almond|Hazelnut|Cashew|Walnut
+How many legs does a spider have?|Eight|Six|Ten|Twelve
+Which film features a DeLorean time machine?|Back to the Future|Ghostbusters|The Terminator|Blade Runner
+What is the opposite side to port on a ship?|Starboard|Stern|Bow|Galley
+Which country's flag is a red circle on white?|Japan|South Korea|Bangladesh|Switzerland
+What is the largest organ of the human body?|Skin|Liver|Lungs|Brain
+In darts, what is the highest score with one dart?|60|50|180|40
+What do bees collect to make honey?|Nectar|Sap|Dew|Resin
+Which river runs through Paris?|Seine|Loire|Rhine|Thames
+How many cards are in a standard deck, without jokers?|52|48|54|56
+Which composer went deaf later in life?|Beethoven|Mozart|Bach|Chopin
+What is the hottest planet in the solar system?|Venus|Mercury|Mars|Jupiter
+Which animal can sleep standing up?|Horse|Dog|Rabbit|Bear
+What is tofu made from?|Soya beans|Rice|Chickpeas|Milk
+Which city is the Golden Gate Bridge in?|San Francisco|Los Angeles|New York|Seattle
+What is the name of Harry Potter's owl?|Hedwig|Errol|Pigwidgeon|Archimedes
+How many degrees are in a right angle?|90|45|180|60
+Which bird is the largest in the world?|Ostrich|Emu|Albatross|Condor
+What do you call molten rock once it reaches the surface?|Lava|Magma|Ash|Basalt
+Which language has the most native speakers?|Mandarin Chinese|English|Spanish|Hindi
+Which card game has the phrase "hit me"?|Blackjack|Poker|Rummy|Snap
+Which country is shaped like a boot?|Italy|Greece|Portugal|Norway
+What is the freezing point of water in Fahrenheit?|32|0|100|12
+Which mammal can truly fly?|Bat|Flying squirrel|Sugar glider|Lemur
+What is a group of crows called?|A murder|A gang|A riot|A mob
+Which part of the plant is a carrot?|Root|Stem|Fruit|Bulb
+How many rings are on the Olympic flag?|Five|Four|Six|Seven
+Which US state is Las Vegas in?|Nevada|California|Arizona|Utah
+What is the name of the toy cowboy in Toy Story?|Woody|Buzz|Andy|Jessie
+Which vitamin does your skin make in sunlight?|Vitamin D|Vitamin C|Vitamin A|Vitamin B12
+What is the capital of Egypt?|Cairo|Alexandria|Giza|Luxor
+Which shape has three sides?|Triangle|Trapezium|Pentagon|Rhombus
+What sort of pastry are profiteroles made from?|Choux|Filo|Puff|Shortcrust
+How long does the Earth take to orbit the Sun?|About 365 days|About 30 days|About 24 hours|About 100 days
+Which planet has the most famous rings?|Saturn|Jupiter|Neptune|Mars
+How many bones does an adult human have?|206|186|226|306
+What is the capital of Portugal?|Lisbon|Porto|Faro|Braga
+Who sang Purple Rain?|Prince|Michael Jackson|David Bowie|Lionel Richie
+What is the largest planet in the solar system?|Jupiter|Saturn|Neptune|Uranus
+Which country is Reykjavik the capital of?|Iceland|Finland|Norway|Greenland
+How many squares are on a chessboard?|64|100|49|81
+What is the main ingredient in an omelette?|Eggs|Flour|Milk|Butter
+Which band had a singer called Freddie Mercury?|Queen|Genesis|The Police|Led Zeppelin
+What is a baby goat called?|A kid|A calf|A foal|A lamb
+Which element has the symbol O?|Oxygen|Osmium|Gold|Oganesson
+Which country is famous for tulips and windmills?|The Netherlands|Belgium|Denmark|Austria
+How many players are on a basketball court for one team?|Five|Six|Seven|Four
+What is the capital of Turkey?|Ankara|Istanbul|Izmir|Antalya
+Who wrote Frankenstein?|Mary Shelley|Bram Stoker|Jane Austen|Edgar Allan Poe
+What is the largest animal ever known to have lived?|Blue whale|Elephant|Whale shark|Giant squid
+Which spice comes from crocus flowers?|Saffron|Turmeric|Paprika|Cumin
+How many sides does a hexagon have?|Six|Five|Seven|Eight
+In which city is the Sagrada Familia?|Barcelona|Madrid|Lisbon|Valencia
+Which film has a character called Jack Dawson?|Titanic|Gladiator|Avatar|The Aviator
+What is the boiling point of water at sea level, in Celsius?|100|90|120|212
+Which wood is a cricket bat traditionally made from?|Willow|Oak|Ash|Pine
+What is the capital of New Zealand?|Wellington|Auckland|Christchurch|Hamilton
+Which is the smallest prime number?|Two|One|Three|Five
+What do you call a person who studies fossils?|Palaeontologist|Archaeologist|Geologist|Botanist
+Which Greek god ruled the sea?|Poseidon|Zeus|Hades|Apollo
+Who painted The Starry Night?|Vincent van Gogh|Claude Monet|Pablo Picasso|Paul Cézanne
+Which country does paella come from?|Spain|Mexico|Italy|Portugal
+How many letters are in the English alphabet?|26|24|25|28
+Which animal has black and white stripes?|Zebra|Panda|Penguin|Magpie
+What is the capital of Brazil?|Brasília|Rio de Janeiro|São Paulo|Salvador
+Which ship hit an iceberg on its first voyage?|Titanic|Lusitania|Mary Rose|Cutty Sark
+What is a female fox called?|A vixen|A doe|A sow|A mare
+Which part of the eye is coloured?|Iris|Pupil|Retina|Cornea
+How many Harry Potter books are in the main series?|Seven|Six|Eight|Five
+Which Italian city has a leaning tower?|Pisa|Florence|Rome|Milan
+What is the square root of 81?|Nine|Eight|Seven|Eleven
+Which singer's real name is Stefani Germanotta?|Lady Gaga|Madonna|Lana Del Rey|Katy Perry
+What is the largest hot desert in the world?|Sahara|Gobi|Kalahari|Mojave
+Which drink is made by fermenting grapes?|Wine|Beer|Cider|Sake
+What is the national flower of Wales?|Daffodil|Thistle|Rose|Shamrock
+In Monopoly, what do you collect for passing Go in the classic game?|200|100|400|50
+Which bone protects your brain?|Skull|Spine|Ribs|Jaw
+Which two colours are on the Polish flag?|Red and white|Blue and white|Green and white|Red and yellow
+Who played Iron Man in the Marvel films?|Robert Downey Jr|Chris Evans|Chris Hemsworth|Mark Ruffalo
+How many strings does a standard bass guitar have?|Four|Six|Five|Three
+Which country has a maple leaf on its flag?|Canada|USA|Austria|Lebanon
+What is the most common gas in the air?|Nitrogen|Oxygen|Carbon dioxide|Argon
+What is the name of the snowman in Frozen?|Olaf|Sven|Kristoff|Hans
+Which sport is played at Wimbledon?|Tennis|Cricket|Golf|Rugby
+`.trim().split('\n').map((l) => { const [q, ...a] = l.split('|'); return { q, a }; });
+
+const list = (s) => s.trim().split('\n');
+
+const categories = list(`
+Something in a kitchen
+A film
+A crisp or snack
+Something you take to the beach
+An excuse for being late
+A famous person
+An animal
+A country
+A city
+A band or singer
+Something you'd find in a handbag
+A job
+A sport
+A TV show
+Something cold
+Something you shout
+A boy's name
+A girl's name
+A pizza topping
+Something in the bathroom
+A reason to call in sick
+Something with wheels
+A song title
+A drink
+Something you'd never lend
+A cartoon character
+Something at a wedding
+A hobby
+A piece of clothing
+Something sticky
+A bad first date
+Something in a school bag
+A shop
+Something that smells
+A dessert
+Something you'd find at a festival
+A superpower
+Something in the sky
+A musical instrument
+A name for a pet
+Something you'd win on a game show
+A type of dance
+Something you lose all the time
+A bad gift
+Something in a garage
+A villain
+Something you do on a Sunday
+A thing that's round
+Something you'd hide from your parents
+A breakfast food
+Something loud
+A place to hide
+Something you plug in
+A word for good
+A thing you'd find on a farm
+Something you'd put in a sandwich
+A reason to end a relationship
+Something in space
+A body part
+Something you'd say to a dog
+A vegetable
+A car make or model
+Something that breaks easily
+A theme for a party
+Something older than you
+A holiday destination
+Something you'd find under a sofa
+A thing you can climb
+A flavour of ice cream
+Something you'd see at the zoo
+A reality TV idea
+Something you queue for
+Something in a hospital
+A fictional place
+Something you do in the shower
+A thing with a handle
+A word you'd shout in an emergency
+A board game or card game
+Something in a toolbox
+A bird
+A tree or flower
+Something made of wood
+Something you'd put on a burger
+Something you'd find in a museum
+A nickname
+A shop on the high street
+Something you'd regret buying
+A dance move
+Something at a fairground
+A cheese
+A sea creature
+Something you'd see from a train
+A thing you can fold
+A bad name for a baby
+Something in an office
+A video game
+Something with buttons
+A thing you'd say on the phone
+Something wet
+A cocktail or soft drink
+A superhero
+A wrong answer in a pub quiz
+Something you'd take camping
+A type of bread or cake
+A reason to cry
+Something soft
+A bad smell
+A world landmark
+Something in a fairy tale
+An insult you could say to your gran
+Something you'd find on a teacher's desk
+A sound an animal makes
+`);
+
+const three = list(`
+things you'd find in a fridge
+types of cheese
+things that are yellow
+famous Davids
+things you do before bed
+dog breeds
+words that rhyme with hat
+things you'd take camping
+pizza toppings
+UK cities
+things people collect
+superheroes
+things with buttons
+excuses for not going out
+sea creatures
+things you'd find in a car
+chocolate bars
+songs with a colour in the title
+things that make you sneeze
+board games
+things that fly
+sandwich fillings
+things you'd shout at a referee
+famous couples
+types of hat
+things in a dentist's room
+countries starting with S
+things that are always too expensive
+film villains
+things you find at the seaside
+cereals
+things you'd hate to step on
+instruments in an orchestra
+things you can fold
+vegetables that aren't green
+TV chefs
+things you'd say to a baby
+reasons to cry at work
+things made of glass
+dance moves
+things you put on toast
+things a pirate would own
+Disney films
+things in your pocket right now
+yoga poses or stretches
+things you'd find at a wedding
+famous landmarks
+things that are cold
+bad smells
+things people lie about
+capital cities
+types of pasta
+things that need batteries
+things you'd see in space
+car makes
+things you do in a lift
+boy bands or girl bands
+insects
+things you'd find in a shed
+languages
+things you'd never eat
+sports with a ball
+words your parents overuse
+ways to cook an egg
+things that go up and down
+fairy tale characters
+things in a hospital
+ice cream flavours
+things you say when you answer the phone
+things you'd buy at a petrol station
+items of jewellery
+things people argue about at Christmas
+famous animals
+things you can open
+types of dance
+things you'd do with a million pounds
+things that are sticky
+jobs that need a uniform
+things at the bottom of a bag
+UK supermarkets
+types of tree
+things you do when nobody's watching
+video games
+crisps flavours
+things that wake you up
+wrestlers, boxers or fighters
+rivers
+types of shoe
+things you can spread
+bad chat-up lines
+things that are round
+famous Michaels
+planets
+things you find in a school
+types of cake
+things that get lost in the wash
+things people do at the gym
+card games
+words for money
+things you'd find on a farm
+things that are quicker than you
+emojis you use
+things in a first aid kit
+famous Emmas
+things you'd find in a museum
+things that make a noise at night
+types of bread
+famous detectives
+things with stripes
+things you can ride
+one-hit wonders
+words that rhyme with bed
+things that melt
+things you'd find on a pirate ship
+excuses for being late
+types of bag
+songs people sing at weddings
+things you'd ban from the office
+animals with horns
+things that smell of summer
+types of nut
+things in a make-up bag
+famous Toms
+things that are soft
+islands
+things you'd find in a hotel room
+Olympic sports
+types of potato
+things you should never say to a police officer
+things with a handle
+Christmas songs
+things that come in a tin
+famous sisters or brothers
+things a cat does
+types of doctor
+things you'd find in a pub
+soap operas
+countries in Africa
+countries in South America
+types of music
+things you'd pack for a weekend away
+things that are green
+things you'd find at a car boot sale
+things that hang on a wall
+breakfast foods
+things people do on a first date
+films with a number in the title
+birds
+things with a screen
+reasons to phone your mum
+types of weather
+things you'd find in a witch's cottage
+`);
+
+const forfeits = list(`
+Talk in an accent until your next turn
+Let the group pick your next profile picture
+Do ten squats while everyone counts
+Speak only in questions until your next turn
+Swap seats with whoever is opposite you
+Sing the chorus of the last song you played
+Do your best impression of someone in the room
+Compliment every person here
+Show the last photo you took
+Balance something on your head until your next turn
+Say the alphabet backwards from M
+Hold a plank until the next turn is over
+Let someone read out your last text
+Dance with no music for twenty seconds
+Be the group's waiter until your next turn
+Narrate everything you do until your next turn
+Tell your most embarrassing school story
+Keep a straight face for thirty seconds while everyone tries to break you
+Talk like a newsreader until your next turn
+Keep one hand on your head until your next turn
+Act out a film until someone guesses it
+Give a one-minute speech about spoons
+Swap one item of clothing or jewellery with someone
+Laugh like a villain every time someone says your name
+Text someone "I know what you did" and show the reply
+Walk like a crab across the room
+Rap about the person on your left
+Whisper until your next turn
+Invent a handshake with the person on your right
+Freeze like a statue until your next turn
+Speak in rhyme until your next turn
+Call everyone "your majesty" until your next turn
+Let the person on your left restyle your hair
+Commentate on the next player's turn like a football match
+Do your best animal impression until someone guesses it
+Stand on one leg until your next turn
+Say something nice about yourself to every person here
+Make up a jingle for the nearest object and perform it
+Keep your eyes shut until your next turn
+Do a dramatic reading of your last shopping list
+Act like the floor is ice until your next turn
+Give the worst haircut advice you can to three people
+Eat a spoonful of a sauce the group picks
+Tell a joke. If nobody laughs, tell another
+Do everything in slow motion until your next turn
+Write your name with your foot in the air
+Sing everything you say until your next turn
+Swap phones with someone for one round, screens locked
+Put on as many layers as you can in thirty seconds
+Pretend to be a tour guide and show everyone the room
+Let the group give you a new name for the rest of the night
+Do ten star jumps while saying the months backwards
+Argue with a piece of furniture for thirty seconds
+Hold hands with the person on your right until your next turn
+Do an interpretive dance about your morning
+Say a tongue twister five times without a mistake
+Sell the person on your left their own shoes
+End every sentence with "allegedly" until your next turn
+Mime your whole day so far
+Give everyone here an award for something
+`);
+
+// Most Likely To
+const most = list(`
+turn up late to their own wedding
+survive a zombie attack
+cry at a film for children
+become famous by accident
+get lost with the map open
+text the wrong person
+fall asleep at a party
+spend their last tenner on snacks
+win a reality show
+forget everyone's birthday
+talk their way out of a parking ticket
+adopt six dogs
+move to another country on a whim
+laugh at the worst possible moment
+start a cult by mistake
+eat food off the floor
+become prime minister
+get banned from a supermarket
+still be here at four in the morning
+lose their phone while holding it
+marry someone they met on holiday
+get stuck in a lift
+know all the words to a terrible song
+own a boat one day
+argue with a sat nav
+break something tonight
+go viral for falling over
+believe a fake news story
+hide a body well
+become a millionaire
+sing at karaoke without being asked
+reply three weeks later
+be secretly brilliant at ballroom dancing
+set off a smoke alarm making toast
+get a tattoo they regret
+cheat at a board game
+end up on the news
+bring a book to a nightclub
+pet a dog they shouldn't
+win an argument while being wrong
+start a food fight
+go to the shop for milk and come back with a plant
+join a circus
+send a voice note longer than three minutes
+be a spy
+faint at the sight of blood
+stay friends with every ex
+talk through a whole film
+own the most coats
+start dancing first
+eat a whole cheesecake alone
+be late because of a cat
+fight a goose and lose
+fall in love with a barista
+cry at someone else's wedding
+haunt people for fun
+own a sword
+survive on toast for a month
+get kicked out of a museum
+start a business and forget about it
+lie on their CV
+have a secret second phone
+get lost in their own town
+apologise to a lamp post
+know someone everywhere they go
+join a pyramid scheme
+get a famous person to follow them
+forget what they were saying halfway through
+have a hundred tabs open
+accidentally reply all
+wear sunglasses indoors
+live in a van
+marry for money
+become a teacher
+start crying over a dog video
+text an ex tonight
+be the first to die in a horror film
+be the killer in a horror film
+turn into their parents
+own a snake
+win at arm wrestling
+eat something off someone else's plate
+take a hundred photos of their dinner
+talk to strangers on a train
+never answer the phone
+still have their first email address
+pop to the shop and come home the next day
+have a wall chart for everything
+run a marathon with no training
+sleep through an earthquake
+steal a traffic cone
+have a perfect alibi
+be banned from a group chat
+get into a fight with a self checkout
+pack for a holiday an hour before the flight
+keep a secret for life
+tell a secret within the hour
+know the most useless facts
+be the one who planned tonight
+own matching pyjamas with their pet
+`);
+
+const wyr = list(`
+Always be ten minutes late|Always be an hour early
+Fight one horse-sized duck|Fight a hundred duck-sized horses
+Never use a phone again|Never eat your favourite food again
+Know when you'll die|Know how you'll die
+Be able to fly at walking pace|Be invisible, but only when naked
+Have fingers for toes|Have toes for fingers
+Speak every language|Talk to animals
+Live without music|Live without films and TV
+Always say what you think|Never speak again
+Have a rewind button|Have a pause button
+Sweat mayonnaise|Cry hot sauce
+Be the funniest person here|Be the cleverest person here
+Give up cheese|Give up chocolate
+Have free flights for life|Never pay for food again
+Relive your school days|Skip ahead ten years
+Only whisper|Only shout
+Have a nose that glows|Have ears that flap
+Go back to meet your ancestors|Go forward to meet your descendants
+Be stuck in a lift with your ex|Be stuck in a lift with your boss
+Always feel you need to sneeze|Always have a stone in your shoe
+Eat only soup|Eat only sandwiches
+Be famous and broke|Be rich and unknown
+Lose your keys every day|Lose your phone once a month
+Have a personal chef|Have a personal driver
+Wear a wedding outfit every day|Wear pyjamas to every wedding
+Sleep in a bath|Sleep in a car
+Never queue again|Never sit in traffic again
+Have your search history read out|Have your bank statement read out
+Live by the sea|Live in the mountains
+Win a small prize every week|Win one huge prize in twenty years
+Have hiccups for a year|Have one song in your head for a year
+Only watch films from before 1990|Only watch films from after 2020
+Have a tail|Have antlers
+Be haunted by a friendly ghost|Be followed by a rude parrot
+Give up hot showers|Give up hot drinks
+Clap every time you laugh|Bow every time you leave a room
+Read minds, but you can't switch it off|Never know what anyone thinks of you
+Have summer all year|Have Christmas once a month
+Be great at one instrument|Be all right at all of them
+Wear shoes a size too small|Wear trousers three sizes too big
+Fart glitter|Burp confetti
+Have a permanent drum roll behind you|Have a laugh track after everything you say
+Swim in custard|Swim in gravy
+Only eat with your hands|Only eat with chopsticks
+Be ten centimetres tall|Be ten metres tall
+Lose your sense of smell|Lose your sense of taste
+Have a butler who judges you|Have a cleaner who gossips
+Never wear shoes again|Never wear socks again
+Be able to teleport, but arrive naked|Be able to fly, but only backwards
+Marry someone your friends hate|Marry someone your family hate
+Always have wet sleeves|Always have crumbs in your bed
+Eat a spoonful of wasabi|Eat a raw onion
+Know every secret about your friends|Have them know every secret about you
+Have a theme tune when you walk in|Have dramatic smoke when you leave
+Live in a house with no doors|Live in a house with no windows
+Talk like a pirate at work|Dress like a pirate at work
+Have one massive eyebrow|Have no eyebrows
+Be the best player on a losing team|Be the worst player on a winning team
+Give up crisps|Give up biscuits
+Spend a night in a haunted house|Spend a night in a zoo enclosure
+Be stuck on a broken roller coaster|Be stuck on a broken ski lift
+Have a dog that can talk|Have a cat that can cook
+Lose every photo you've got|Lose every message you've got
+Read your ex's diary|Have your ex read yours
+Be able to breathe underwater|Never need to sleep
+Have a head the size of a tennis ball|Have a head the size of a beach ball
+Always lose at board games|Always lose at arguments
+Cook for twenty people|Wash up for twenty people
+Have a boring job that pays loads|Have a brilliant job that pays nothing
+Be chased by one bear|Be chased by fifty geese
+Never use a sat nav again|Never use a search engine again
+Speak only in song lyrics|Speak only in questions
+Have a lifetime of takeaways|Have a lifetime of holidays
+Be stuck in a room with a wasp|Be stuck in a room with someone chewing loudly
+Go to space for a day|Go to the bottom of the sea for a day
+Have your mum read your texts|Have your boss read your texts
+Smell of cheese|Smell of petrol
+Wake up in a different country every day|Never leave your own country
+Be really good at lying|Always know when someone's lying
+Give a speech with no notes|Sing a solo with no warning
+Have hair that changes colour with your mood|Have a tail that wags when you're happy
+Find a tenner every day|Find a true friend every year
+Be the villain in a great film|Be the hero in a terrible one
+Have cold chips for life|Have warm ice cream for life
+Have a giant hamster|Have a tiny elephant
+Win every raffle|Never lose anything again
+Be allergic to alarms|Be allergic to Mondays
+Sneeze every time you lie|Hiccup every time you fancy someone
+Bring back one extinct animal|Get rid of one living one
+Only be able to jog|Only be able to skip
+`).map((l) => l.split('|'));
+
+// Bluff: a true fact with a gap, and what goes in it
+const bluff = list(`
+The national animal of Scotland is the ____.|unicorn
+The dot over a small letter i is called a ____.|tittle
+A group of flamingos is called a ____.|flamboyance
+Wombat droppings are shaped like ____.|cubes
+Some of the ashes of the man who designed the Pringles tube were buried in ____.|a Pringles tube
+Google's search engine was first called ____.|BackRub
+Bubble wrap was first meant to be sold as ____.|wallpaper
+The tip of a shoelace is called an ____.|aglet
+In Switzerland, it's against the rules to own just one ____.|guinea pig
+Play-Doh started out as something for cleaning ____.|wallpaper
+Nintendo was founded in 1889 to sell ____.|playing cards
+Before sports cars, Lamborghini made ____.|tractors
+A group of pugs is called a ____.|grumble
+In 1932, the Australian army was sent to fight ____.|emus
+The first thing sold on the site that became eBay was a broken ____.|laser pointer
+Cats can't taste ____.|sweet things
+A group of owls is called a ____.|parliament
+The first food an American ate in orbit was ____.|apple sauce
+A cockroach can live for days without its ____.|head
+In the 1830s, tomato ketchup was sold as ____.|medicine
+In 1923, the jockey Frank Hayes won a race while ____.|dead
+The "unicorn horns" sold in the Middle Ages mostly came from ____.|narwhals
+Sea otters sometimes sleep while ____.|holding hands
+Bluetooth is named after a ____.|Viking king
+The world's first webcam was pointed at a ____.|coffee pot
+The # symbol is also called an ____.|octothorpe
+Green Eggs and Ham was written using only ____ different words.|50
+The smell of rain on dry ground is called ____.|petrichor
+Barbie's full name is Barbara Millicent ____.|Roberts
+The tiny pocket in jeans was made to hold a ____.|pocket watch
+In Japan, a popular Christmas dinner is ____.|KFC
+Walt Disney first wanted to call Mickey Mouse ____.|Mortimer
+A group of hedgehogs is called an ____.|array
+The shortest war in history lasted about ____ minutes.|40
+The plural name for a group of rhinos is a ____.|crash
+Bananas are slightly ____.|radioactive
+The inventor of the Rubik's Cube was a professor of ____.|architecture
+Scotland has more than 400 words and expressions for ____.|snow
+The metal band round the end of a pencil is called a ____.|ferrule
+A baby puffin is called a ____.|puffling
+A group of giraffes standing together is called a ____.|tower
+The YKK on zips is the name of a company from ____.|Japan
+The space between your eyebrows is called the ____.|glabella
+Instant noodles were invented in 1958 by Momofuku ____.|Ando
+A baby hedgehog is called a ____.|hoglet
+A group of jellyfish can be called a ____.|smack
+The first item scanned with a barcode in a shop was a pack of ____.|chewing gum
+Flamingos are pink because of their ____.|food
+The Eiffel Tower was built for a world's ____.|fair
+A group of porcupines is called a ____.|prickle
+A baby platypus is sometimes called a ____.|puggle
+The day after tomorrow has an old English name: ____.|overmorrow
+A group of ravens is called an ____.|unkindness
+The country with the most pyramids is ____.|Sudan
+The colour of a polar bear's skin is ____.|black
+Oxford University is older than the ____ Empire.|Aztec
+Carrots were not always orange. Many early ones were ____.|purple
+A group of wombats is called a ____.|wisdom
+Butterflies taste with their ____.|feet
+The Hawaiian pizza was invented in ____.|Canada
+Vatican City's guards come from ____.|Switzerland
+The first computer mouse was made mostly of ____.|wood
+Tug of war was once an ____ sport.|Olympic
+`).map((l) => l.split('|'));
+
+// Odd One Out: topic | word
+const odd = list(`
+Food|Pizza
+Food|Sushi
+Food|Pancakes
+Food|Popcorn
+Food|Curry
+Food|Toast
+Animals|Penguin
+Animals|Octopus
+Animals|Hedgehog
+Animals|Giraffe
+Animals|Goldfish
+Animals|Pigeon
+Places|Airport
+Places|Library
+Places|Beach
+Places|Dentist
+Places|Festival
+Places|Gym
+Places|Supermarket
+Places|Cinema
+Jobs|Firefighter
+Jobs|DJ
+Jobs|Astronaut
+Jobs|Hairdresser
+Jobs|Referee
+Jobs|Magician
+Objects|Umbrella
+Objects|Toothbrush
+Objects|Ladder
+Objects|Candle
+Objects|Suitcase
+Objects|Microwave
+Objects|Trampoline
+Events|Wedding
+Events|Birthday party
+Events|Camping trip
+Events|Job interview
+Events|First date
+Sports|Bowling
+Sports|Surfing
+Sports|Darts
+Sports|Ice skating
+Instruments|Drums
+Instruments|Violin
+Instruments|Bagpipes
+Transport|Submarine
+Transport|Hot air balloon
+Transport|Tractor
+Transport|Skateboard
+Transport|Rollercoaster
+Food|Spaghetti
+Food|Birthday cake
+Food|Roast dinner
+Food|Ice cream
+Food|Garlic bread
+Food|Fish and chips
+Drinks|Coffee
+Drinks|Hot chocolate
+Drinks|Milkshake
+Animals|Shark
+Animals|Flamingo
+Animals|Kangaroo
+Animals|Bat
+Animals|Snail
+Animals|Camel
+Places|Museum
+Places|Prison
+Places|Casino
+Places|Zoo
+Places|Launderette
+Places|Desert island
+Jobs|Pilot
+Jobs|Lifeguard
+Jobs|Tattoo artist
+Jobs|Butcher
+Jobs|Detective
+Jobs|Plumber
+Objects|Mirror
+Objects|Pillow
+Objects|Fridge
+Objects|Fireworks
+Objects|Sunglasses
+Objects|Lawnmower
+Objects|Tent
+Objects|Alarm clock
+Events|Halloween
+Events|School trip
+Events|Car boot sale
+Sports|Boxing
+Sports|Golf
+Sports|Skiing
+Sports|Sumo wrestling
+Sports|Table tennis
+Instruments|Piano
+Instruments|Triangle
+Films and TV|James Bond
+Films and TV|Titanic
+Films and TV|Jurassic Park
+Films and TV|Love Island
+Body|Belly button
+Body|Eyebrows
+Body|Elbow
+Weather|Rainbow
+Weather|Thunderstorm
+Weather|Snow
+Food|Pineapple
+Food|Porridge
+Food|Tacos
+Food|Cheese
+Food|Watermelon
+Food|Boiled egg
+Food|Chocolate fountain
+Drinks|Tea
+Drinks|Lemonade
+Drinks|Smoothie
+Animals|Spider
+Animals|Elephant
+Animals|Squirrel
+Animals|Parrot
+Animals|Tortoise
+Animals|Jellyfish
+Animals|Llama
+Places|Airport security
+Places|Hairdresser
+Places|Castle
+Places|Swimming pool
+Places|Hospital
+Places|Lighthouse
+Places|Theme park
+Places|Karaoke bar
+Jobs|Chef
+Jobs|Teacher
+Jobs|Vet
+Jobs|Beekeeper
+Jobs|Traffic warden
+Jobs|Spy
+Jobs|Bin collector
+Objects|Hairdryer
+Objects|Wheelbarrow
+Objects|Handcuffs
+Objects|Passport
+Objects|Teapot
+Objects|Remote control
+Objects|Roller skates
+Objects|Toilet roll
+Objects|Trophy
+Events|Funeral
+Events|Barbecue
+Events|Eclipse
+Events|Speed dating
+Events|Pancake race
+Sports|Archery
+Sports|Synchronised swimming
+Sports|Rock climbing
+Sports|Snooker
+Sports|Wrestling
+Instruments|Harp
+Instruments|Trumpet
+Instruments|Tambourine
+Transport|Tram
+Transport|Unicycle
+Transport|Ambulance
+Transport|Gondola
+Films and TV|Shrek
+Films and TV|Star Wars
+Films and TV|Bake Off
+Films and TV|Frozen
+Body|Tongue
+Body|Armpit
+Body|Beard
+Body|Little toe
+Weather|Fog
+Weather|Heatwave
+Clothes|Bikini
+Clothes|Wellies
+Clothes|Bow tie
+Clothes|Onesie
+Clothes|High heels
+Clothes|Balaclava
+Hobbies|Knitting
+Hobbies|Birdwatching
+Hobbies|Metal detecting
+Hobbies|Pole dancing
+Hobbies|Gardening
+`).map((l) => l.split('|'));
+
+const brain = list(`
+Name a fruit
+Name a colour
+Pick a number from one to ten
+Name a pizza topping
+Name something you find in a bathroom
+Name an animal with four legs
+Name a superhero
+Name a country people go to on holiday
+Name something cold
+Name a sport played with a ball
+Name a day of the week
+Name something people put on toast
+Name a musical instrument
+Name something with wheels
+Name a famous singer
+Name a reason to be late
+Name something you do before bed
+Name a film everyone has seen
+Name something in a pencil case
+Name a vegetable
+Name a bird
+Name something that's yellow
+Name a chocolate bar
+Name a breakfast food
+Name a month
+Name something you'd take to a desert island
+Name a farm animal
+Name a kitchen appliance
+Name something people collect
+Name a shape
+Name a flavour of ice cream
+Name something you plug in
+Name a type of weather
+Name a dance move
+Name something you'd find at the beach
+Name a job children want
+Name something scary
+Name a type of shoe
+Name a board game
+Name something you lose all the time
+Name something you'd find in a handbag
+Name a cartoon character
+Name a cheese
+Name something that smells nice
+Name a city in Italy
+Name something you'd never lend to a friend
+Name a card game
+Name something people lie about
+Name an insect
+Name a sandwich filling
+Name something in a toolbox
+Name a planet
+Name a fizzy drink
+Name something you'd find on a wedding day
+Name a famous building
+Name a type of dog
+Name something that comes in pairs
+Name a crisp flavour
+Name a reason to call in sick
+Name something with a zip
+Name a fairy tale
+Name something people are scared of
+Name an item of clothing you wear in winter
+Name a type of pasta
+Name something you'd find in the sky
+Name something that beeps
+Name a TV quiz show
+Name something sticky
+Name a sea creature
+Name something you'd shout at a football match
+Name a famous duo
+Name something you do on a plane
+Name a type of tree
+Name something people buy and never use
+Name a famous painter
+Name something you'd find at a funfair
+Name a hair colour
+Name something round
+Name a song everyone knows
+Name something you'd take on a picnic
+`);
+
+const doodle = list(`
+a dog driving a bus
+a snowman on holiday
+a cat stealing a pizza
+a wizard at the gym
+a haunted fridge
+a shark in a bath
+an octopus playing drums
+a cow on the moon
+a robot crying
+a pirate at the dentist
+a giraffe in a lift
+a penguin getting married
+a ghost eating spaghetti
+a banana running a race
+a dinosaur on a skateboard
+an egg with a secret
+a bear doing yoga
+a vampire on the beach
+a horse wearing trousers
+a grumpy cloud
+a spider knitting
+a sheep DJ
+a frog king
+a snail delivering post
+two aliens on a date
+a chicken lifting weights
+a potato with a jetpack
+a mermaid in traffic
+a fish riding a bike
+a zombie at a job interview
+a baby with a moustache
+a pigeon in a suit
+a teapot in a storm
+a crab playing football
+a unicorn stuck in a hedge
+a caveman with a phone
+an elephant on a trampoline
+a hot dog walking a dog
+a knight ordering chips
+a whale in a swimming pool
+a llama at a disco
+a cheese with legs
+a tortoise winning a race
+a dragon toasting marshmallows
+a monkey cutting hair
+a snowman in a sauna
+a goose with a handbag
+a sofa on wheels
+a wasp in sunglasses
+a tree hugging a person
+a superhero stuck in a door
+a duck in the rain with an umbrella
+a sandwich eating a person
+a cat burglar who is a cat
+an alien at a bus stop
+a worm doing a handstand
+a king on the toilet
+a seagull stealing chips
+a carrot chasing a rabbit
+a rocket made of cardboard
+a hedgehog popping balloons
+a pancake stuck to the ceiling
+a fish in a taxi
+a moose on a trampoline
+a skeleton at the beach
+a pig in a hot tub
+a clock having a nap
+a camel ice skating
+a dog reading a newspaper
+a cloud raining tacos
+a shark at the hairdresser
+a cow playing the saxophone
+a wizard stuck in a chimney
+a spider in roller skates
+a crocodile brushing its teeth
+a hamster driving a tank
+a toaster in love
+a cactus getting a hug
+a vicar on a motorbike
+a bat hanging in a wardrobe
+a mole with binoculars
+a lion with curlers in its mane
+a pizza delivering a pizza
+a sumo wrestler doing ballet
+a squirrel robbing a bank
+a mummy running out of bandage
+a jellyfish holding balloons
+a cowboy riding a chicken
+a rhino on a tightrope
+a tomato at the cinema
+a bee at the gym
+a snake wearing a scarf
+a granny skydiving
+a parrot reading the news
+a kangaroo with a full shopping bag
+a ghost scared of a mouse
+an ant lifting a car
+a penguin selling ice cream
+a dinosaur trying to clap
+`);
+
+const scale = list(`
+Cold|Hot
+Useless|Useful
+Smells bad|Smells good
+Quiet|Loud
+Cheap|Expensive
+Boring|Exciting
+Easy to spell|Hard to spell
+Bad film|Great film
+Not a sandwich|Definitely a sandwich
+Rubbish superpower|Brilliant superpower
+Overrated|Underrated
+Soft|Hard
+Healthy|Unhealthy
+Harmless|Dangerous
+For children|For adults
+Bad present|Good present
+Rough|Smooth
+Forgettable|Unforgettable
+Ugly animal|Beautiful animal
+Bad pizza topping|Good pizza topping
+Normal thing to own|Strange thing to own
+Terrible job|Dream job
+Old-fashioned|Modern
+Not scary|Terrifying
+Bad for a first date|Good for a first date
+Needs no skill|Needs loads of skill
+Small talk|Big secret
+Weak|Strong
+Sad song|Happy song
+Fine to do in public|Only in private
+Slow|Fast
+Tiny|Huge
+Bad dancer|Great dancer
+Easy to draw|Hard to draw
+Nobody would notice|Everyone would notice
+Bad advice|Good advice
+Plain|Fancy
+Boring animal|Exciting animal
+Never say to your boss|Fine to say to your boss
+Short wait|Long wait
+Unlucky|Lucky
+Bad karaoke song|Great karaoke song
+Awful holiday|Perfect holiday
+Needs no explaining|Needs a lot of explaining
+Rude|Polite
+Worst biscuit|Best biscuit
+Easy to lose|Hard to lose
+Bad pet|Good pet
+Bad smell in a car|Good smell in a car
+Villain|Hero
+Uncool|Cool
+Common|Rare
+Dry|Wet
+Bad name for a dog|Good name for a dog
+Would eat every day|Would never eat
+Bad flatmate|Good flatmate
+Easy to hide|Hard to hide
+Nobody owns one|Everybody owns one
+Rubbish weapon|Great weapon
+Worst day of the week|Best day of the week
+Light|Heavy
+Tastes bad|Tastes amazing
+Bad excuse|Good excuse
+Not romantic|Very romantic
+Bad crisp flavour|Good crisp flavour
+Over in a second|Takes for ever
+Useless in a zombie attack|Handy in a zombie attack
+Bad thing to find in your bed|Good thing to find in your bed
+Easy to eat|Messy to eat
+Not a sport|Definitely a sport
+Bad tattoo|Good tattoo
+Relaxing|Stressful
+Dull party|Wild party
+Bad boss|Good boss
+Safe to touch|Never touch it
+Low effort|High effort
+Bad smell|Good smell
+Trashy|Classy
+Kind|Cruel
+Bad Christmas present|Good Christmas present
+`).map((l) => l.split('|'));
+
+// Higher or Lower: each set is things that can be compared, with rounded real values
+const higher = [
+  { ask: 'How tall is it?', unit: 'm', items: list(`
+Angel of the North|20
+Christ the Redeemer, with its base|38
+Nelson's Column|52
+Leaning Tower of Pisa|57
+Statue of Liberty, with its base|93
+Big Ben's tower|96
+Sydney Harbour Bridge|134
+Blackpool Tower|158
+Gateway Arch in St Louis|192
+The Shard|310
+Eiffel Tower|330
+Empire State Building, to the tip|443
+Taipei 101|508
+CN Tower|553
+Burj Khalifa|828
+`) },
+  { ask: 'What year was it?', unit: '', items: list(`
+Coca-Cola first sold|1886
+Eiffel Tower opens|1889
+Lego company founded|1932
+Monopoly goes on sale in the USA|1935
+Barbie goes on sale|1959
+First person on the Moon|1969
+Jaws in cinemas|1975
+Star Wars in cinemas|1977
+Sony Walkman goes on sale|1979
+Roland TR-808 goes on sale|1980
+MTV starts|1981
+Berlin Wall comes down|1989
+PlayStation goes on sale in Japan|1994
+Toy Story in cinemas|1995
+Tamagotchi goes on sale|1996
+First Harry Potter book|1997
+Google founded|1998
+Facebook starts|2004
+YouTube starts|2005
+iPhone goes on sale|2007
+Spotify starts|2008
+Instagram starts|2010
+`) },
+  { ask: 'How many people live there?', unit: 'million', items: list(`
+Iceland|0.4
+Norway|6
+Portugal|10
+Netherlands|18
+Australia|27
+Canada|40
+Spain|48
+Italy|59
+UK|69
+Germany|84
+Egypt|117
+Mexico|131
+Brazil|212
+Nigeria|233
+Indonesia|283
+USA|345
+India|1450
+`) },
+  { ask: 'How high is the mountain?', unit: 'm', items: list(`
+Scafell Pike|978
+Snowdon|1085
+Vesuvius|1281
+Ben Nevis|1345
+Mount Olympus|2917
+Mount Fuji|3776
+Matterhorn|4478
+Mont Blanc|4806
+Mount Elbrus|5642
+Kilimanjaro|5895
+Denali|6190
+Aconcagua|6961
+K2|8611
+Everest|8849
+`) },
+  { ask: 'What year did the album come out?', unit: '', items: list(`
+Pet Sounds, The Beach Boys|1966
+Abbey Road, The Beatles|1969
+Ziggy Stardust, David Bowie|1972
+The Dark Side of the Moon, Pink Floyd|1973
+Rumours, Fleetwood Mac|1977
+London Calling, The Clash|1979
+Thriller, Michael Jackson|1982
+Purple Rain, Prince|1984
+Brothers in Arms, Dire Straits|1985
+The Queen Is Dead, The Smiths|1986
+Nevermind, Nirvana|1991
+Definitely Maybe, Oasis|1994
+Homework, Daft Punk|1997
+Discovery, Daft Punk|2001
+Boy in da Corner, Dizzee Rascal|2003
+Back to Black, Amy Winehouse|2006
+21, Adele|2011
+AM, Arctic Monkeys|2013
+1989, Taylor Swift|2014
+Lemonade, Beyoncé|2016
+Future Nostalgia, Dua Lipa|2020
+Brat, Charli XCX|2024
+`) },
+  { ask: 'What year did the game first come out?', unit: '', items: list(`
+Pong|1972
+Space Invaders|1978
+Pac-Man|1980
+Donkey Kong|1981
+Super Mario Bros.|1985
+Sonic the Hedgehog|1991
+Doom|1993
+Grand Theft Auto|1997
+Zelda: Ocarina of Time|1998
+The Sims|2000
+Halo|2001
+Wii Sports|2006
+Angry Birds|2009
+Candy Crush Saga|2012
+Grand Theft Auto V|2013
+Pokémon Go|2016
+Fortnite|2017
+Among Us|2018
+Wordle|2021
+`) },
+  { ask: 'How hot is it?', unit: '°C', items: list(`
+Nitrogen boils|-196
+Coldest air temperature recorded on Earth|-89
+Dry ice turns to gas|-78
+Water freezes|0
+Inside a healthy human|37
+Hottest air temperature recorded on Earth|57
+Water boils at sea level|100
+Tin melts|232
+Lead melts|327
+Aluminium melts|660
+Silver melts|962
+Gold melts|1064
+Copper melts|1085
+Iron melts|1538
+Platinum melts|1768
+Tungsten melts|3422
+Surface of the Sun|5500
+`) },
+  { ask: 'How many minutes long is the film?', unit: 'minutes', items: list(`
+Toy Story|81
+The Lion King (1994)|88
+Shrek|90
+Frozen|102
+Grease|110
+Barbie|114
+Jaws|124
+Inception|148
+Pulp Fiction|154
+Avatar|162
+The Godfather|175
+Avengers: Endgame|181
+Titanic|195
+The Return of the King|201
+Gone with the Wind|238
+`) },
+].map((s) => ({ ...s, items: s.items.map((l) => { const [name, v] = l.split('|'); return { name, v: +v }; }) }));
+
+// Where Are We: place | what people are doing there
+const places = list(`
+Hospital|Surgeon|Patient|Nurse|Visitor with grapes|Porter|Receptionist
+Airport|Pilot|Security guard|Late passenger|Duty free cashier|Baggage handler|Cabin crew
+Wedding|Best man|Bride|Photographer|Uninvited ex|DJ|Caterer
+Supermarket|Cashier|Shelf stacker|Lost child|Trolley collector|Baker|Shopper with a long list
+Beach|Lifeguard|Ice cream seller|Surfer|Sunburnt tourist|Metal detectorist|Sandcastle builder
+School|Head teacher|New pupil|Dinner lady|Caretaker|Class clown|PE teacher
+Casino|Dealer|High roller|Bouncer|Card counter|Bartender|Stag party
+Submarine|Captain|Cook|Engineer|Sonar operator|Stowaway|Nervous recruit
+Cinema|Usher|Popcorn seller|Loud whisperer|Projectionist|Person on a first date|Film critic
+Zoo|Zookeeper|Vet|School group leader|Penguin feeder|Gift shop cashier|Escaped monkey
+Prison|Guard|Inmate|Governor|Chaplain|Visitor|Cook
+Museum|Guide|Security guard|Bored teenager|Art thief|Curator|Tourist
+Gym|Personal trainer|Bodybuilder|First-timer|Yoga teacher|Receptionist|Mirror selfie taker
+Festival|Headliner|Security guard|Lost camper|Burger van owner|Sound engineer|Steward
+Pirate ship|Captain|Cabin boy|Parrot|Prisoner|Cook|Lookout
+Space station|Commander|Scientist|Space tourist|Engineer|Doctor|Homesick astronaut
+Restaurant|Chef|Waiter|Food critic|Washer-upper|Couple arguing|Person allergic to nuts
+Library|Librarian|Student|Author|Person snoring|Toddler|Cleaner
+Train|Driver|Ticket inspector|Commuter|Person with no ticket|Trolley attendant|Loud phone talker
+Swimming pool|Lifeguard|Swimming teacher|Diver|Toddler in armbands|Fast lane swimmer|Cleaner
+Hotel|Receptionist|Chambermaid|Celebrity guest|Bellboy|Honeymooner|Night manager
+Farm|Farmer|Vet|Sheepdog|Tractor driver|Lost rambler|Farm shop owner
+Football match|Referee|Goalkeeper|Mascot|Pie seller|Away fan|Commentator
+Police station|Detective|Suspect|Solicitor|Desk sergeant|Witness|Police dog
+Circus|Clown|Acrobat|Ringmaster|Knife thrower|Knife thrower's assistant|Popcorn seller
+Ski resort|Ski instructor|Beginner|Snowboarder|Chalet cook|Lift operator|Mountain rescuer
+Theatre|Lead actor|Understudy|Director|Lighting technician|Audience member|Costume maker
+Petrol station|Cashier|Lorry driver|Car washer|Lost tourist|Biker|Person who filled up with the wrong fuel
+Haunted house|Ghost|Ghost hunter|Estate agent|New owner|Butler|Sceptic
+Cruise ship|Captain|Entertainer|Seasick passenger|Buffet regular|Deck cleaner|Dance teacher
+Dentist|Dentist|Dental nurse|Nervous patient|Receptionist|Child who bites|Person in the waiting room
+Hairdresser|Stylist|Customer|Apprentice|Person having highlights|Barber|Regular who never stops talking
+Ice rink|Figure skater|Beginner holding the wall|Instructor|Skate hire assistant|Hockey player|Parent on the bench
+Recording studio|Producer|Singer|Sound engineer|Drummer|Manager|Session guitarist
+Building site|Bricklayer|Crane driver|Architect|Electrician|Site manager|Apprentice making tea
+Castle|King|Queen|Knight|Jester|Cook|Prisoner in the dungeon
+Law court|Judge|Barrister|Witness|Person on trial|Member of the jury|Court artist
+Campsite|Tent owner|Caravan owner|Scout leader|Site warden|Person with no pillow|Child with a torch
+Nightclub|DJ|Bouncer|Bartender|Dancer|Cloakroom assistant|Person looking for their mates
+Theme park|Ride operator|Person in a costume|Parent holding bags|Thrill seeker|Candyfloss seller|Person feeling sick
+Spa|Masseur|Guest in a robe|Yoga teacher|Receptionist|Person asleep in the sauna|Beautician
+Bank|Cashier|Security guard|Customer|Manager|Robber|Person arguing about a fee
+Garden centre|Gardener|Cashier|Customer with a huge plant|Cafe worker|Gnome painter|Retired couple
+Fire station|Firefighter|Fire chief|Trainee|Driver|Child on a school visit|Station cook
+Launderette|Student|Owner|Person missing a sock|Repair person|Person reading a book|Tourist
+Bowling alley|Bowler|Shoe hire assistant|Birthday child|Mechanic|Snack bar worker|Person who only hits the gutter
+Lighthouse|Lighthouse keeper|Tourist|Painter|Ship's captain on the radio|Birdwatcher|Repair person
+Film set|Director|Actor|Stunt double|Camera operator|Make-up artist|Extra
+Desert island|Castaway|Rescuer|Pirate|Fisherman|Reality TV contestant|Person talking to a coconut
+Vet's|Vet|Dog owner|Cat in a carrier|Nurse|Person with a snake|Receptionist
+`).map((l) => l.split('|'));
+
+// Two Truths: something to write about when you're stuck
+const about = list(`
+A job you've had
+Somewhere you've been on holiday
+Something you've broken
+A famous person you've met
+Your first kiss
+A time you got told off at school
+An injury
+Something you've won
+A food you can't stand
+A pet
+Something you did as a child
+A concert or festival
+A haircut you regret
+Something you've stolen
+A hidden talent
+A family member
+Your worst date
+A time you got lost
+Something you're scared of
+A purchase you regret
+Something you've eaten
+A time you were ill
+A party you've been to
+Something you've done for a dare
+A teacher you had
+Your worst ever journey
+Something you believed as a child
+A nickname you've had
+Something you've lost
+A neighbour
+Your first phone
+A film you've cried at
+Something you've found in the street
+A sport you've played
+A tattoo or piercing
+A time you were on TV, radio or in the paper
+Something you've done at three in the morning
+A lie you got away with
+Something in your bedroom
+A time you met a wild animal
+Your first job interview
+A club you belonged to
+Something you've made by hand
+A wedding you went to
+Something you've been banned from
+A time you fainted, fell or got stuck
+A song you know every word of
+Something you're weirdly good at
+A time you had to be rescued
+The strangest thing in your phone photos
+`);
+
+const heads = list(`
+Shrek
+Beyoncé
+Batman
+A penguin
+Father Christmas
+Elton John
+A vampire
+David Beckham
+A traffic warden
+Mr Bean
+Harry Potter
+A lighthouse
+Dracula
+Adele
+Spider-Man
+A washing machine
+Taylor Swift
+Sherlock Holmes
+A kangaroo
+Gordon Ramsay
+A mermaid
+The Queen of Hearts
+SpongeBob SquarePants
+A toaster
+James Bond
+Cleopatra
+A snowman
+Darth Vader
+Freddie Mercury
+A pirate
+Peppa Pig
+Albert Einstein
+A giraffe
+Homer Simpson
+A bouncy castle
+Mary Poppins
+Usain Bolt
+A cactus
+Michael Jackson
+Pikachu
+A DJ
+Rihanna
+Winnie-the-Pooh
+A chef
+Napoleon
+The Tooth Fairy
+A sat nav
+Elvis Presley
+Paddington Bear
+A flamingo
+Willy Wonka
+A magician
+Barbie
+King Kong
+A lollipop lady
+Robin Hood
+Lady Gaga
+A sloth
+Super Mario
+An astronaut
+Ed Sheeran
+A scarecrow
+The Grinch
+A disco ball
+Beethoven
+A parrot
+Shakespeare
+A hedgehog
+Britney Spears
+A lawnmower
+Buzz Lightyear
+A ballerina
+Madonna
+A crocodile
+Hulk
+A bin
+David Attenborough
+A unicorn
+Scooby-Doo
+A plumber
+Dolly Parton
+A trampoline
+Gandalf
+An octopus
+Marilyn Monroe
+A clown
+Wonder Woman
+A kettle
+Bob Marley
+A meerkat
+Cinderella
+A referee
+Snoop Dogg
+A windmill
+Chewbacca
+A dentist
+Oprah Winfrey
+A hot-air balloon
+Sonic the Hedgehog
+A panda
+Simon Cowell
+A zombie
+Minnie Mouse
+A shopping trolley
+Eminem
+A Viking
+Pinocchio
+A lifeguard
+Charlie Chaplin
+A fridge
+Tarzan
+A sumo wrestler
+Peter Pan
+A squirrel
+Rapunzel
+A koala
+Bruce Lee
+A hairdryer
+The Joker
+Kermit the Frog
+A postbox
+Winston Churchill
+A chameleon
+Aladdin
+A wheelie bin
+Captain Jack Sparrow
+A jellyfish
+Tina Turner
+A drawbridge
+Bugs Bunny
+A tortoise
+Isaac Newton
+A roundabout
+Justin Bieber
+A bagpipe player
+Wolverine
+A camel
+Jamie Oliver
+A chandelier
+Medusa
+A hamster
+David Bowie
+A vending machine
+Mickey Mouse
+A beekeeper
+Donald Duck
+An escalator
+Wallace and Gromit
+A crab
+Florence Nightingale
+A treasure chest
+Zeus
+A werewolf
+Stormzy
+A cuckoo clock
+Little Red Riding Hood
+A racing driver
+Bart Simpson
+A peacock
+Charles Darwin
+A tent
+Catwoman
+A butler
+Kylie Minogue
+A rocking horse
+Frankenstein's monster
+A newsreader
+Tigger
+A wrecking ball
+Rocky Balboa
+A pineapple
+Dua Lipa
+A lobster
+Indiana Jones
+A lie detector
+The Little Mermaid
+Yoda
+A deckchair
+Elsa from Frozen
+A knight
+Oscar Wilde
+A hoover
+Thor
+A yeti
+Vincent van Gogh
+A stapler
+Mo Farah
+A grandfather clock
+Austin Powers
+A llama
+Harry Styles
+A submarine
+Bob the Builder
+A bride
+Tutankhamun
+A pinball machine
+Goldilocks
+`);
+
+// Don't Say It: word | four banned words
+const dont = list(`
+Beach|Sand|Sea|Sun|Towel
+Pizza|Cheese|Italy|Slice|Topping
+Guitar|Strings|Music|Rock|Play
+Birthday|Cake|Party|Year|Present
+Football|Ball|Goal|Kick|Team
+Umbrella|Rain|Wet|Hold|Dry
+Coffee|Drink|Morning|Bean|Mug
+Wedding|Bride|Ring|Dress|Marry
+Dentist|Teeth|Mouth|Drill|Chair
+Camping|Tent|Outside|Fire|Sleep
+Vampire|Blood|Bite|Dracula|Night
+Snowman|Winter|Carrot|Cold|Build
+Aeroplane|Fly|Pilot|Wings|Airport
+Library|Books|Quiet|Read|Borrow
+Karaoke|Sing|Song|Microphone|Bar
+Penguin|Bird|Ice|Black|White
+Haircut|Scissors|Barber|Short|Salon
+Rollercoaster|Ride|Fast|Theme park|Loop
+Pancake|Flip|Batter|Syrup|Pan
+Sunburn|Red|Skin|Cream|Hot
+Tattoo|Ink|Needle|Skin|Permanent
+Traffic|Cars|Jam|Road|Lights
+Passport|Travel|Photo|Country|Border
+Magician|Rabbit|Hat|Trick|Wand
+Homework|School|Teacher|Study|Evening
+Toothbrush|Teeth|Clean|Paste|Bathroom
+Giraffe|Neck|Tall|Africa|Spots
+Alarm clock|Wake|Morning|Ring|Time
+Selfie|Phone|Photo|Camera|Face
+Popcorn|Cinema|Film|Corn|Butter
+Lottery|Win|Money|Numbers|Ticket
+Ghost|Haunted|White|Scary|Dead
+Yoga|Stretch|Mat|Pose|Bend
+Sandwich|Bread|Lunch|Filling|Slices
+Lift|Up|Floor|Button|Stairs
+Robot|Machine|Metal|Computer|Human
+Candle|Wax|Flame|Light|Wick
+Queue|Wait|Line|Stand|Shop
+Spider|Web|Legs|Eight|Scared
+Christmas|Tree|Santa|December|Present
+Headphones|Ears|Music|Listen|Wireless
+Shark|Fin|Jaws|Sea|Teeth
+Festival|Tent|Music|Stage|Mud
+Sat nav|Directions|Car|Map|Lost
+Bubble bath|Water|Relax|Soap|Foam
+Drummer|Sticks|Band|Beat|Kit
+Skateboard|Wheels|Trick|Ramp|Board
+Microwave|Heat|Food|Ping|Kitchen
+Pyjamas|Bed|Sleep|Night|Wear
+Volcano|Lava|Erupt|Mountain|Hot
+Dog|Bark|Pet|Walk|Tail
+Rainbow|Colours|Rain|Sun|Gold
+Doctor|Hospital|Ill|Nurse|Medicine
+Bicycle|Wheels|Ride|Pedal|Helmet
+Chocolate|Sweet|Brown|Cocoa|Easter
+Swimming pool|Water|Dive|Lane|Chlorine
+Elephant|Trunk|Grey|Big|Tusks
+Newspaper|Read|Print|Headline|Paper
+Moon|Night|Sky|Sun|Astronaut
+Tea|Cup|Bag|Milk|Kettle
+Pirate|Ship|Parrot|Treasure|Eyepatch
+Kiss|Lips|Love|Mouth|Cheek
+Television|Watch|Screen|Remote|Programme
+Fire engine|Red|Hose|Siren|Ladder
+Ice cream|Cone|Cold|Flake|Van
+Mirror|Reflection|Look|Glass|Wall
+Barbecue|Sausages|Grill|Summer|Coal
+Bee|Honey|Sting|Buzz|Yellow
+Exam|Test|School|Revise|Results
+Zombie|Dead|Brains|Apocalypse|Walk
+Taxi|Car|Driver|Fare|Black
+Marathon|Run|Miles|Race|London
+Dinosaur|Extinct|Jurassic|T-Rex|Fossil
+Password|Login|Secret|Computer|Letters
+Butterfly|Caterpillar|Wings|Insect|Stomach
+Museum|Old|Exhibits|History|Paintings
+Kangaroo|Australia|Jump|Pouch|Joey
+Bus|Stop|Double-decker|Driver|Route
+Santa's sleigh|Reindeer|Presents|Christmas|Rudolph
+Astronaut|Space|Moon|Rocket|NASA
+Doughnut|Hole|Jam|Sugar|Ring
+Bath|Water|Soap|Bubbles|Shower
+Cactus|Desert|Spikes|Plant|Green
+Baby|Cry|Nappy|Pram|Born
+Fishing|Rod|Hook|Bait|Catch
+Boxing|Gloves|Ring|Punch|Fight
+Tornado|Wind|Spin|Storm|Twister
+Mermaid|Tail|Sea|Fish|Ariel
+Hamburger|Bun|Beef|McDonald's|Chips
+Chess|King|Board|Queen|Checkmate
+Piano|Keys|Black|White|Play
+Scarecrow|Field|Birds|Straw|Farm
+Laundry|Washing|Clothes|Machine|Dirty
+Cinema|Film|Popcorn|Screen|Tickets
+Photographer|Camera|Pictures|Wedding|Smile
+Tennis|Racket|Ball|Wimbledon|Net
+Honeymoon|Wedding|Holiday|Married|Couple
+Submarine|Underwater|Yellow|Periscope|Navy
+Jigsaw|Pieces|Puzzle|Picture|Edges
+`).map((l) => { const [w, ...no] = l.split('|'); return { w, no }; });
+
+const act = list(`
+Brushing your teeth
+Titanic
+Playing the drums
+Walking a big dog
+Jurassic Park
+Trying to get a wasp out
+The Lion King
+Parallel parking
+Being a statue
+Changing a nappy
+Jaws
+Eating something too hot
+Opening a jar
+A penguin
+Spider-Man
+Putting up a tent
+Finding a spider
+Bowling
+Kung Fu Panda
+Ironing a shirt
+Being stuck in a lift
+Fishing
+The Matrix
+Rocky
+Taking a selfie
+A chicken laying an egg
+Assembling furniture
+Walking in high heels
+Ghostbusters
+Missing the bus
+Juggling
+Frozen
+A baby learning to walk
+Conducting an orchestra
+Flying a kite
+King Kong
+Being a DJ
+Harry Potter
+Ice skating for the first time
+Making a pizza
+Mission: Impossible
+Riding a horse
+Putting on tight jeans
+A vampire waking up
+Surfing
+Finding Nemo
+Swatting a fly
+Rowing a boat
+Toy Story
+Threading a needle
+Sneaking in late
+A tortoise
+Pulling a cracker
+Star Wars
+Playing golf
+Shearing a sheep
+Mary Poppins
+Weightlifting
+Getting brain freeze
+A robot running out of battery
+Changing a light bulb
+Doing the limbo
+A cat knocking things off a table
+Getting out of a wetsuit
+Milking a cow
+Dirty Dancing
+Being a lifeguard
+A goalkeeper letting one in
+Trying to fold a fitted sheet
+Edward Scissorhands
+Plastering a wall
+Waiting for a kettle
+Sawing a log
+Charlie and the Chocolate Factory
+Being chased by bees
+Pretending to be asleep
+Walking on hot sand
+E.T.
+Trying to unlock a frozen car
+Being a mime artist
+A gorilla
+Pushing a broken trolley
+Dropping your phone down a drain
+Avatar
+Fencing
+A penalty shoot-out
+Getting chewing gum off your shoe
+Trying not to laugh in a meeting
+A fish on dry land
+Titanic, but only the drawing scene
+Hanging wallpaper
+A robot vacuum cleaner
+Getting off a boat, still wobbling
+Cinderella
+Arm wrestling yourself
+A crab
+Defusing a bomb
+Peeling an onion
+Trying to swat a drone
+Top Gun
+Applying sun cream to your own back
+A snake charmer
+Being photographed for a passport
+Shrek
+Eating spaghetti politely
+Opening a present you hate
+Tightrope walking
+Trying on hats
+Playing the trombone
+Superman
+Trying to park a boat
+A meerkat on lookout
+Putting a duvet cover on
+Lord of the Rings
+Being stuck to something with glue
+Learning to drive
+A weather presenter in a storm
+Losing a contact lens
+A ballet dancer with cramp
+`);
+
+const never = list(`
+pretended to know a song
+walked into a glass door
+sent a message to the person it was about
+blamed a smell on someone else
+eaten a whole pizza by myself
+fallen asleep on public transport and missed my stop
+sung in the shower loud enough for a complaint
+cried at an advert
+lied about my age
+waved back at someone who wasn't waving at me
+regifted a present
+Googled myself
+laughed so hard I had to leave the room
+pretended to be on the phone to avoid someone
+broken something and kept quiet
+been locked out of my own home
+worn the same outfit three days running
+stalked an ex online
+forgotten someone's name while introducing them
+eaten food that fell on the floor
+pretended to be ill to get out of something
+danced on a table
+been on TV
+lost my phone while using its torch
+got lost in a car park
+read someone else's messages
+cut my own hair
+ghosted someone
+kissed someone in this room
+been thrown out of somewhere
+cheated in a board game
+fallen over in public and pretended it was on purpose
+stayed up all night playing a game
+said "you too" to a waiter
+broken a bone
+met someone famous
+hidden from a delivery driver
+left a group chat
+set an alarm to have a nap
+talked to a pet like a person
+stolen a hotel towel
+been pulled over by the police
+used someone else's toothbrush
+had a crush on a cartoon character
+gone a whole day without my phone
+broken up with someone by text
+practised an argument in the mirror
+eaten dessert for dinner
+been sick on a ride
+pretended to like a present
+taken a sick day to do absolutely nothing
+clapped when a plane landed
+walked around with my flies undone all day
+been chased by an animal
+liked my own post
+raced a microwave to stop it beeping
+fallen off a treadmill
+told someone I was five minutes away while still in bed
+taken a penny from a fountain
+bought something online at three in the morning and forgotten
+screamed at a spider in front of people
+pretended to understand a film
+got stuck in a piece of clothing in a changing room
+sung the wrong lyrics confidently
+got on the wrong train
+eaten someone else's food from a shared fridge
+called my boss mum or dad
+pushed a door that said pull while people watched
+faked a birthday for free cake
+been hit by a ball meant for someone else
+put something metal in a microwave
+cried at work
+snooped in someone's bathroom cabinet
+sent a voice note and regretted it at once
+had a full conversation with someone and no idea who they were
+wet myself laughing as an adult
+queued for something without knowing what it was
+owned a gym membership I never used
+made up a word in Scrabble and got away with it
+tripped up the stairs
+`);
+
+const truths = list(`
+What's the last lie you told?
+What's the most childish thing you still do?
+Who in this room would you trust with a secret?
+What's the worst present you've ever been given?
+What's your most embarrassing song on repeat?
+What's the longest you've gone without a shower?
+What was your worst haircut?
+What's something you're bad at but pretend you aren't?
+Who was your first crush?
+What's the worst date you've been on?
+What's the pettiest thing you've ever done?
+What do you do when nobody's home?
+What's the strangest dream you can remember?
+What's the most you've spent on something stupid?
+Which rule do you break the most?
+What did you get in the most trouble for at school?
+What's your least favourite thing about yourself?
+Whose phone in this room would you most like to read?
+What's a food you pretend to like?
+What's the worst thing you've ever cooked?
+When did you last cry?
+What's something your parents still don't know?
+What's your most used emoji, and who gets it?
+What's the most embarrassing thing in your room?
+What would you do if you swapped places with the person on your left?
+What's the last thing you searched for?
+What's a compliment you still think about?
+Have you ever pretended to be ill, and why?
+What's the weirdest thing you find attractive?
+What's one thing you'd change about tonight?
+What's the worst job you've ever had?
+What's the biggest secret you've kept from a friend?
+Which famous person do you think you look like?
+What's the worst text you've ever sent by mistake?
+What are you most afraid of?
+What's the worst thing you've ever said to a boss?
+What's something everyone loves that you can't stand?
+Who here would you call first if you'd been arrested?
+What's a habit you hope nobody notices?
+What's the biggest waste of a weekend you've ever had?
+What's the last thing you stole, however small?
+What were you like at school, in three words?
+Which person here would you swap homes with?
+What's the most trouble you've ever talked your way out of?
+What's a film you pretend to have seen?
+What's your most unreasonable fear?
+What's the grossest thing in your car, bag or bedroom right now?
+Which friend here gives the worst advice?
+What have you done that you'd ground your own child for?
+What's the oddest thing you've eaten on purpose?
+What did you want to be when you were ten?
+What's the rudest thing you've ever done in a shop?
+Who here would last the shortest time on a desert island?
+What's a small thing that makes you furious?
+What's the nicest thing you've done that you never told anyone about?
+What's your worst purchase of the last year?
+When were you last properly told off?
+What's something you still can't do that most adults can?
+What would the title of your autobiography be?
+If you could delete one day from your life, which one goes?
+`);
+
+const rulesDeck = list(`
+Never use names. Anyone who does takes a forfeit
+No pointing with your fingers. Elbows only
+Everyone has to finish sentences with "my lord"
+No swearing until the next rule card
+The person who drew this is the question master. Answer one of their questions and you take a forfeit
+Everyone must use their wrong hand for everything
+Nobody can say yes or no
+Whoever laughs first each round takes a forfeit
+You must ask permission before leaving the room
+Everyone gets a new name, picked by the person on their left
+No phones, except this one
+Tap your head before you speak
+Everyone speaks in an accent until the next rule card
+The person who drew this can swap seats with anyone, at any time
+No crossing your arms or legs
+You must thank the phone whenever you hand it over
+Nobody can show their teeth when they laugh
+Every time someone says "what", everyone cheers
+Nobody can say the word "forfeit"
+You must bow to the person on your left every time you stand up
+Everyone has to refer to themselves by name instead of saying "I"
+Only ask questions in a whisper
+Anyone who checks the time takes a forfeit
+The person who drew this can start a slow clap whenever they like. Last to join in takes a forfeit
+You can't look the person opposite you in the eye
+Nobody can say the name of anyone famous
+Raise your hand before you speak
+Everyone has to say "over" when they finish talking
+Compliment the person before you every time it's your turn
+Anyone who says "like" takes a forfeit
+Pick a partner. When one of you gets a forfeit, you both do it
+Everyone must keep one foot off the floor when they draw a card
+Nobody can touch their own face
+Snacks must be fed to you by someone else
+Every time someone laughs, the person on their right salutes
+`);
+const rulesNow = list(`
+Everyone points at someone on three. Most fingers takes a forfeit
+Pick two people for a staring contest. The loser takes a forfeit
+Make a sound. Go round the room adding one each until someone slips up
+Last person to touch the floor takes a forfeit
+Pick a category. Go round until someone repeats or runs out
+Say a word. Go round with words that rhyme until someone's stuck
+Rock, paper, scissors with the person on your right. The loser takes a forfeit
+Tell a joke. If nobody laughs, you take a forfeit
+Everyone who has the same phone as you takes a forfeit
+Youngest person here takes a forfeit
+Oldest person here gives a forfeit to anyone
+Everyone wearing black takes a forfeit
+Swap seats with someone. No talking while you do it
+Start a story with one word. Everyone adds a word until it falls apart
+Do an impression of someone here. If they're guessed, they take a forfeit
+Thumb on the table. Last to copy takes a forfeit
+Cancel any one rule
+You're safe. Give your forfeit to someone else
+Shortest person here gives a forfeit to anyone
+Count to twenty together, one person at a time. Two at once, start again
+Hum a song. First to guess it gives a forfeit
+Everyone freezes. First to move takes a forfeit
+Spell your full name backwards in ten seconds, or take a forfeit
+Everyone points up or down on three. The smaller group takes a forfeit
+Name five animals in five seconds, or take a forfeit
+Whoever has the lowest phone battery takes a forfeit
+Whoever has the highest phone battery gives a forfeit to anyone
+Everyone whose birthday is in winter takes a forfeit
+Whoever travelled furthest to be here gives a forfeit to anyone
+Go round naming countries. No repeats. First to get stuck takes a forfeit
+Go round counting in sevens. First mistake takes a forfeit
+Thumb war with the person on your left. The loser takes a forfeit
+Everyone closes their eyes. Last to open them picks someone for a forfeit
+Balance something on your nose for five seconds, or take a forfeit
+Everyone wearing socks is safe. Everyone else takes a forfeit
+Say a tongue twister three times. Slip up and you take a forfeit
+Make the person opposite laugh in twenty seconds, or take a forfeit
+Everyone claps on the count of four, with no counting out loud. Anyone out of time takes a forfeit
+Tallest person here takes a forfeit
+Everyone with a tattoo takes a forfeit
+Everyone with siblings takes a forfeit
+Whoever spoke last before this card was drawn takes a forfeit
+Two people hum a song each at the same time. The group names both or takes a forfeit
+Go round listing pizza toppings. First to repeat one takes a forfeit
+Stand up without using your hands, or take a forfeit
+Pick someone to answer any question you like. They can take a forfeit instead
+Hide something small in one hand. If the person on your right picks that hand, you take a forfeit
+Everyone swaps seats. Last to sit down takes a forfeit
+Say what the person on your left is wearing with your eyes shut. One mistake and you take a forfeit
+Add a new rule of your own for the next five cards
+`);
+
+// What's That Sound: names in the same order as the recipes in public/sound.js
+const sounds = ['Doorbell', 'Ambulance', 'Ticking clock', 'Heartbeat', 'Lorry reversing', 'Rain', 'Knocking on a door', 'Old telephone', 'Alarm clock', 'Church bell', 'Helicopter', 'Referee whistle', 'Bouncing ball', 'Steam train', 'Cricket', 'Morse code', 'Owl', 'Camera shutter', 'Car horn', 'Dripping tap'];
+
+// Never Have I Ever and Truth or Dare past the tame end of the slider: 1 is cheeky, 2 is dirty, 3 is filthy. The tame cards are never, truths and forfeits.
+const wild = {
+  never1: list(`
+snogged someone whose name I didn't know
+practised kissing on my own arm
+sent a flirty text to the wrong person
+fancied a friend's mum or dad
+kissed two people in one night
+used a cheesy chat-up line and had it work
+fancied someone in this room
+gone on a date just for the free food
+climbed out of a window to avoid someone
+flirted my way out of trouble
+kissed someone to make someone else jealous
+been caught checking someone out
+dated two people at once
+worn no underwear on a night out
+skinny dipped
+fancied a friend's partner
+been walked in on naked
+walked in on my parents
+faked a phone call to get out of a date
+hidden a love bite with make-up or a scarf
+matched with a relative on a dating app
+swiped right on someone I work with
+got back with an ex I swore I'd never speak to again
+farted in front of someone I fancied and blamed the dog
+stuffed my bra or my boxers
+kissed a friend and never talked about it again
+had a sex dream about someone in this room
+sniffed someone's jumper because I missed them
+liked a photo from three years ago by accident
+given someone a fake number
+fancied two friends at the same time
+kissed someone with terrible breath and carried on
+used someone's shower just to snoop
+planned my wedding to someone I'd met once
+pretended to like a band to impress someone
+gone back for a second date I didn't want
+kissed someone on a dance floor within a minute of meeting
+sent a selfie that took more than twenty goes
+been stood up
+stood someone up
+kissed someone for a dare
+flirted with someone's sibling
+turned up to a date and recognised them from a worse one
+flirted with staff to get something free
+been turned down in front of my mates
+tried to be mysterious and just looked lost
+shaved only the bit that would be seen
+woken up with a love bite and no memory of who
+fallen for someone I met on holiday
+fancied someone purely for their voice
+got undressed with the blinds open by accident
+made a playlist for someone who never listened to it
+said "I love you" and got "thank you" back
+used my pet to get a date
+accidentally flashed someone
+pretended to be single
+been on a date where we both looked at our phones
+kissed someone and sneezed on them
+bumped into last night's date in the supermarket looking awful
+  `),
+  never2: list(`
+sent a nude
+sent a nude to the wrong person
+had sex in a car
+had sex outdoors
+had sex at work
+faked an orgasm
+had a one-night stand and legged it before they woke up
+had sex with someone I couldn't stand
+been caught having sex
+been told to keep it down by a neighbour
+had phone sex
+used a sex toy
+had sex in someone else's bed at a party
+had sex in the shower and nearly died
+watched porn with someone else in the room
+called someone the wrong name in bed
+laughed at the worst possible moment during sex
+had a friend with benefits
+slept with a friend's ex
+had sex on a first date
+been handcuffed to something
+had sex in a tent while everyone could hear
+owned an outfit just for the bedroom
+rated someone out of ten afterwards
+checked my phone during sex
+fallen off the bed mid-shag
+had sex with my socks on
+pulled a muscle during sex
+stripped for someone
+had sex on a beach and regretted the sand
+had sex at a festival
+had sex in a cinema
+used the wrong app and sent it to the family chat
+hidden in a wardrobe from someone's partner
+had sex in a kitchen while dinner burned
+had sex with an ex in the same week we broke up
+put on a playlist and had it ruin the mood
+had a pet watch the whole thing
+got cramp at exactly the wrong time
+done the walk of shame past someone I knew
+had sex in my parents' house
+regretted it before it was even over
+fallen asleep during sex
+kept my top on because I couldn't be bothered
+had sex to win an argument
+had sex to get out of doing something else
+sexted from the toilet at work
+been sexting and dinner arrived
+hooked up with a housemate
+hooked up with a neighbour
+lied about how many people I've slept with
+googled a sex question halfway through
+been ghosted straight after sex
+broken a condom and gone white
+bought condoms with something ridiculous to look less suspicious
+had a quickie before a family event
+had sex in a hotel I couldn't afford
+undressed someone and got their jeans stuck on their feet
+let one go during sex
+had sex with someone and called them mate afterwards
+  `),
+  never3: list(`
+had a threesome
+joined the mile high club
+been to a sex party
+been tied up
+tied someone up
+been spanked and asked for another
+filmed myself having sex
+had sex with someone else in the room
+used food in bed and ruined the sheets
+had anal
+tried role play and lost it laughing
+been called daddy or mistress and liked it
+owned a drawer I'd die if my mum opened
+had sex with two different people in one day
+done it with the curtains open on purpose
+had someone suck my toes
+sucked someone's toes
+worn a remote-control toy in public
+had a safe word
+had to use the safe word
+been blindfolded in bed
+got off to something I'd never admit in this room
+had an injury from sex that I lied to a doctor about
+licked something off someone's body
+had sex in a toilet cubicle
+swapped partners
+been walked on in heels and thanked them for it
+broken a bed
+sold a photo of my feet
+hooked up with someone in this room
+watched two other people having sex, with an invitation
+worn a collar
+worn a butt plug out of the house
+used ice, wax or both
+been pegged, or done the pegging
+paid for someone's adult content
+been into someone's armpits
+had sex in front of a mirror and watched myself the whole time
+been gagged
+used a vegetable for something it wasn't grown for
+been told off by hotel staff for the noise
+had sex in a graveyard
+been edged until I begged
+been part of a daisy chain
+done it in full costume
+had a stranger's number written somewhere rude
+owned a whip, a paddle or a crop
+been choked, on request
+had sex on a balcony
+used a vibrating phone for its other purpose
+finished in under a minute and blamed the angle
+been to a sex shop and known the staff by name
+had someone finish on my face
+sat on someone's face
+lost something inside someone
+been with a couple
+had a whole conversation with someone's genitals
+squirted, or made someone squirt
+done sixty-nine and concentrated so hard I got cross
+woken up in a stranger's bed wearing their underwear
+  `),
+  truths1: list(`
+Who in this room is the best looking?
+Who here would you kiss if you had to pick one?
+What's the worst kiss you've ever had?
+What's the most desperate thing you've done for attention from someone you fancied?
+Have you ever fancied a friend's partner?
+What's your go-to move when you're flirting?
+What's the worst chat-up line you've used?
+Who's the most embarrassing person you've ever fancied?
+What do you wear in bed?
+When did you last check on an ex, and which one?
+What's the longest you've gone without changing your sheets?
+What's your biggest ick?
+What's the most embarrassing thing you've done in front of a date?
+Who here would you trust to set you up on a date?
+Which cartoon character did you fancy?
+What's the shortest relationship you've ever had?
+Have you ever been dumped by text, and what did it say?
+Which of your exes would you go back to?
+What's the cringiest message in your phone right now?
+Who here gives off the best kisser energy?
+What's the best thing about your body?
+What's something you do in private that would put a date off?
+Have you ever led someone on for the free dinners?
+What's the most jealous you've ever been?
+Who here would survive longest as your partner?
+Who was the last person you had a crush on?
+Who here would you swipe right on?
+What's the first thing you notice about someone you fancy?
+What's the worst gift you've ever given a partner?
+Have you ever been the other person?
+What's the longest you've stared at a message before replying?
+Which celebrity would you leave the country for?
+Who here has the best bum?
+What did you tell your mates about your last date?
+What's a red flag you ignored?
+What red flag are you?
+What's the most you've ever spent trying to impress someone?
+Who here would you least like to see naked?
+What's the soppiest thing you've ever done?
+What's your worst habit in a relationship?
+Have you ever snooped through a partner's phone, and what did you find?
+What outfit makes you feel best looking?
+What's the most awkward way you've been turned down?
+What would you change about how you kiss?
+Who here do you think has the most exes?
+What's the weirdest place you've ever been chatted up?
+What's a lie you've told on a dating app?
+Which friend here would you marry for a passport?
+How soon is too soon to say I love you, and how soon did you say it?
+What's the quickest you've ever gone off someone, and why?
+  `),
+  truths2: list(`
+What's your number?
+Where's the strangest place you've had sex?
+What's the best sex you've ever had, without names?
+What's the worst sex you've ever had?
+What's your favourite position?
+What turns you on straight away?
+What's a turn-off that ends it on the spot?
+Have you ever faked it, and did they believe you?
+When did you last have sex?
+When did you last watch porn?
+What's the loudest you've ever been, and who heard?
+Who in this room do you think is best in bed?
+What's something you want to try but haven't asked for?
+What's the most awkward thing that's happened to you mid-shag?
+Have you ever thought about someone else during sex?
+What's the dirtiest text you've ever sent?
+How many people here have you imagined naked?
+Lights on or lights off, and why?
+What sound do you make that you wish you didn't?
+What's the furthest you've travelled for sex?
+Have you ever slept with someone out of boredom?
+What would your last partner complain about?
+What's the quickest you've ever finished, or been finished with?
+What do you own that you'd hide if your mum came round?
+What's the best compliment you've had in bed?
+What's the first thing you do after sex?
+What's the worst thing someone's said to you in bed?
+What's the longest dry spell you've had?
+Who's the last person you thought about on your own?
+What song would you most like to have sex to?
+What's the worst noise someone's made in bed with you?
+Have you ever regretted who you slept with the next morning?
+What do you think you're best at in bed?
+What do you think you need more practice at?
+Morning, afternoon or night, and why?
+What's the quickest you've gone from meeting someone to sleeping with them?
+What's the most you've ever done in one night?
+Which of your exes was the best in bed?
+Have you ever slept with someone you worked with?
+What's the worst place you've ever been turned on?
+What's the most unsexy thing someone's worn to bed with you?
+Does size matter? Answer properly
+Who here do you think makes the most noise?
+Who here do you think has the highest number?
+What's one thing you'd ban from the bedroom?
+What's the shortest a one-night stand has ever lasted?
+What's something a partner did that you still think about?
+Would you rather give or receive?
+What's the strangest thing you've got turned on by?
+What's the biggest lie you've told someone you were sleeping with?
+  `),
+  truths3: list(`
+What's your filthiest fantasy?
+What's the kinkiest thing you've ever done?
+Which kink did you try and never want to see again?
+Who here would you have a threesome with? Name both
+What do you search for when you watch porn?
+Do you like being in charge or being told what to do?
+What's the dirtiest thing anyone's ever said to you in bed?
+What's the dirtiest thing you've ever asked for?
+Have you ever been filmed, and where's the video now?
+What's the weirdest thing you've used as a sex toy?
+Spit or swallow?
+What body part that isn't an obvious one gets you going?
+What's something you're into that you've never told a partner?
+Which would you do for a grand: strip here, or show your camera roll?
+What's the filthiest thing you've done in a public place?
+What would your safe word be, and why would you need it?
+Which three people would you invite to an orgy?
+What's the most people you've been in bed with at once?
+Have you ever enjoyed something in bed that shocked you?
+What's the strangest thing someone's asked you to do in bed?
+What's the longest session you've ever had, and what broke first?
+Describe your perfect filthy weekend in three sentences
+What would you want whispered in your ear right now?
+Whose browser history here do you think is the worst?
+What's the one sex story you've never told anyone?
+What's the first kink you ever searched for?
+What's in your bedside drawer? List everything
+What would you be arrested for if you'd been caught?
+Who here would you let tie you up?
+Who here do you reckon is secretly the kinkiest?
+What's the wettest or hardest you've ever been, and what caused it?
+What do you taste like? Take a guess
+What's the most degrading thing you've enjoyed?
+What's the strangest place anyone's ever finished on you, or you on them?
+What's the largest thing you've had inside you?
+Have you ever been turned on by something that ought to have put you off?
+What's a porn cliché you'd happily live out?
+What would you do with a glory hole and no witnesses?
+How would you like to be punished?
+Who would you most like to watch having sex?
+What's something you did in bed once and lied about afterwards?
+What's the messiest it's ever got, and who did the washing?
+What would you do to the person opposite if they asked nicely?
+What's the filthiest message on your phone? Read it if you dare
+Describe your technique down there in cookery terms
+What's your record for one day on your own?
+Which two people here should definitely sleep together?
+What's the one thing that finishes you off every time?
+What's the most of your hand you've ever used?
+What job would you like someone to dress up as?
+  `),
+  dares1: list(`
+Give someone here your best chat-up line with a straight face
+Let the person on your left write your next dating bio, then read it out
+Do a catwalk across the room and blow a kiss at the end
+Hold eye contact with the person opposite until one of you laughs
+Read out the last message you sent to someone you fancied
+Slow dance with a cushion for thirty seconds
+Describe your last date as if it were a nature documentary
+Whisper something flirty to the person on your right
+Rank your last three crushes out loud
+Do your sexiest walk to the fridge and back
+Eat something as seductively as you can
+Let the group pick someone for you to compliment for thirty seconds
+Read a boring text out in your sexiest voice
+Show everyone your most flattering selfie and your worst one
+Act out how you flirt, with a chair
+Twerk for ten seconds
+Send a heart to the seventh person in your messages
+Propose to the person on your left with whatever's nearest
+Talk about your job as if it's the sexiest thing in the world
+Let someone who's up for it draw a love heart on your face
+Do your best pout until your next turn
+Demonstrate your kissing technique on the back of your hand
+Serenade whoever the group picks
+Take your socks off with no hands
+Unbutton one button, or roll one sleeve up slowly
+Text "I had a dream about you" to someone the group picks from your contacts
+Give your best smouldering look to everyone, one at a time
+Let the group choose your profile picture on a dating app
+Read your last chat with a crush in a news presenter's voice
+Pretend the nearest bottle is your date and make small talk
+Say the alphabet as seductively as you can
+Do a slow-motion hair flick every time someone says your name, until your next turn
+Write a two-line love poem for the person opposite
+Feed a snack to someone who's willing, like you're in a film
+Act out your worst date in thirty seconds
+Hold hands with a volunteer until your next turn
+Rate everyone's outfit as if you're trying to pull them
+Wink every time you finish a sentence, until your next turn
+Show the group how you'd pose for a calendar, and pick your month
+Sniff the person next to you, if they'll let you, and describe it like wine
+Break up with an object in the room
+Do your best walk of shame
+Let a volunteer pick you up, or try to pick one up
+Say "I'd leave my partner for you" to the best-looking object in the room
+Give a volunteer a hand massage for thirty seconds
+Tell the group what your ex would warn them about
+Do a body roll. Then another, slower
+Sit on a volunteer's lap until your next turn
+Leave a voice note flirting with yourself and play it back
+Dance like your crush has just walked in
+  `),
+  dares2: list(`
+Do your best orgasm noise
+Give a chair a lap dance for thirty seconds
+Take off one item of clothing and leave it off until your next turn
+Act out your favourite position with a cushion
+Read out the dirtiest text on your phone
+Do a strip tease down to whatever you're happy with
+Whisper your dirtiest thought to someone who wants to hear it
+Kiss the neck of anyone who volunteers
+Demonstrate your technique on a banana, or whatever's in the kitchen
+Tell your best sex story as a bedtime story for children's TV
+Show the group how you'd undress someone, using a coat on a chair
+Let a volunteer blow softly in your ear for ten seconds
+Moan the name of a supermarket until everyone's satisfied
+Do ten press-ups and make each one sound filthy
+Order a pizza out loud in your bedroom voice
+Give a volunteer a thirty-second shoulder massage with commentary
+Guess the favourite position of everyone in the room
+Swap tops with anyone who's willing
+Lick your own elbow, or look as sexy as you can trying
+Twerk against the nearest wall
+Kiss someone who says yes for five seconds
+Mime your last time from start to finish
+Describe the person opposite as if you were writing erotica
+Bite your lip and hold eye contact with each person in turn
+Sell the group a sex toy that doesn't exist
+Give a review of your own performance in bed, out of five stars
+Demonstrate how you'd put a condom on something in the kitchen
+Say something filthy in the poshest accent you can manage
+Suck an ice cube as suggestively as possible
+Do a pole dance with whatever's upright
+Let a volunteer whisper something dirty to you, and report back on your face
+Name a sex position nobody's heard of and explain how it works
+Act out a porn plot where nobody ever gets round to the sex
+Stroke your own thigh while reading out the weather
+Swap an item of clothing with a volunteer
+Kiss a volunteer's hand, wrist and elbow, in that order
+Take off your bra or your belt without leaving the room
+Show the group your sex face
+Do your best impression of someone here having sex
+Rename three household items so they sound like sex toys
+Straddle a chair and tell the group about your day
+Describe the last person you slept with using only food
+Let a volunteer trace a word on your back, then guess it
+Play dead, but sexily
+Slap your own bum and say thank you
+Do a slow, sexy crawl to the nearest snack
+Give a volunteer a lap dance with your worst moves only
+Say the names of three people you'd sleep with, celebrities allowed
+Let the group pose you and a volunteer as a romance novel cover
+Give a weather forecast for your bedroom this week
+  `),
+  dares3: list(`
+Give a lap dance to anyone who volunteers
+Kiss a volunteer like the film's about to cut to the morning after
+Take off two items of clothing. You choose which
+Let a volunteer spank you once, and thank them for it
+Spank yourself every time someone says your name, until your next turn
+Lick something off a volunteer's neck
+Act out your filthiest fantasy with nothing but hand gestures
+Read out the last thing you searched for on a porn site
+Let someone who's up for it tie your hands until your next turn
+Say what you'd do to each person here, in one word each
+Suck a volunteer's finger for five seconds
+Do your best dominatrix voice and boss everyone about until your next turn
+Crawl across the room and beg for a snack
+Mime three positions and have the group name them
+Show the group how you like to be touched, on your own arm
+Let a volunteer kiss you anywhere above the waist
+Do a full strip tease to a song the group picks. Stop where you like
+Let a volunteer put an ice cube down your top
+Describe your best ever night without leaving out the messy bits
+Fake the loudest orgasm you can. The group scores it out of ten
+Suck a volunteer's toe, or let them suck yours
+Give a TED talk on oral sex, one minute, no laughing
+Swap underwear with a volunteer, or show the colour of yours
+Bite a volunteer's ear and whisper what you'd do next
+Name the person here you'd most like to be left alone with
+Make out with a volunteer for ten seconds
+Let a volunteer blindfold you, then guess who's stroking your arm
+Show the group your best technique on your own fist
+Give a cucumber, a bottle or your thumb the time of its life
+Tell a volunteer exactly how to please you, in three clear steps
+Get on all fours until your next turn
+Let a volunteer pull your hair, as hard as you tell them to
+Take your top off, or your trousers. Leave them off for two turns
+Act out being caught, with sound effects
+Let a volunteer leave a love bite somewhere you can hide it
+Read the dirtiest bit of any book or website out loud like the King's speech
+Kiss two volunteers, one after the other, and announce a winner
+Sit on a volunteer's lap facing them until your next turn
+Call a volunteer "sir" or "miss" and do one thing they ask
+Kiss a volunteer's inner thigh, over the clothes
+Do your best impression of a vibrator running out of battery
+Let a volunteer feed you something with your hands behind your back
+Demonstrate your favourite position with a volunteer, fully dressed
+Describe an orgasm to someone who's never had one
+Dry hump the furniture for ten seconds and call it by its name
+Let the group write one filthy word on you in pen
+Lick a volunteer from wrist to elbow
+Beg. The group decides what for and when you can stop
+Take a volunteer's sock off with your teeth
+Pitch your own porn film: title, plot and who here is in it
+  `),
+};
+
+const content = { sounds, quiz, categories, three, forfeits, most, wyr, bluff, odd, brain, doodle, scale, higher, heads, dont, act, never, truths, wild, rulesDeck, rulesNow, places, about };
+if (typeof module !== 'undefined') module.exports = content;
