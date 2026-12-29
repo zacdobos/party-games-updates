@@ -1,0 +1,253 @@
+// Games that need one phone. Each one draws its own screen; show(), $ and go() come from app.js.
+const SOLO = (() => {
+  let decks = null; const piles = {};
+  const deal = (k) => { if (!piles[k] || !piles[k].length) { const a = decks[k].slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } piles[k] = a; } return piles[k].pop(); };
+  const frame = (k, body, foot, color) => { show(`<div class="screen"><div class="top"><h1 class="small">${GAMES[k].name}</h1><span class="right">${HOW}${X('Close')}</span></div><div class="five" style="background:${color || GAMES[k].color}">${body}</div><div id="b">${foot}</div></div>`); $('#x').onclick = () => go(''); };
+  const btn = (id, text, cream) => `<button class="big${cream ? ' cream' : ''}" id="${id}">${text}</button>`, pair = (a, b) => `<div class="pair">${a}${b}</div>`;
+  const forfeit = (k, next, label = 'Next player') => { frame(k, `<h1>${esc(deal('forfeits'))}</h1>`, btn('ok', label), '#BBA6FF'); $('#ok').onclick = next; };
+
+  function picker() {
+    show(`<div class="picker"><h1 aria-live="polite"></h1>${HOW}${X('Close')}<button class="quiet" id="count"></button></div>`); if (!window.Native && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    let loud = store.get('countdown') !== false; const c = $('#count'), label = () => { c.textContent = `Countdown ${loud ? 'on' : 'off'}`; }; label(); c.onclick = () => { loud = !loud; store.set('countdown', loud); label(); };
+    const L = Liquid($('.picker'), (p) => { const h = $('h1'); h.textContent = { idle: 'Fingers down', hold: 'Hold on', won: 'You' }[p]; h.style.color = p === 'won' ? '#17131A' : '#fff'; c.style.visibility = p === 'hold' ? 'hidden' : ''; }, () => loud);
+    app.querySelectorAll('.picker button').forEach((b) => { for (const t of ['pointerdown', 'touchstart', 'touchmove', 'touchend']) b.addEventListener(t, (e) => e.stopPropagation()); }); $('#x').onclick = () => go('');
+    onLeave(() => { L.stop(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+  }
+  function three() {
+    let timer = 0, left = 5; frame('three', `<div class="drain"></div><h1>Name three ${esc(deal('three'))}</h1><div class="count num" id="n">5</div>`, btn('go', 'Start the clock')); onLeave(() => clearInterval(timer));
+    $('#go').onclick = () => {
+      $('.drain').animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 5000, fill: 'forwards' }); $('#b').innerHTML = pair(btn('no', 'Missed it', 1), btn('yes', 'Got three')); $('#yes').onclick = three; $('#no').onclick = () => forfeit('three', three); Sound.tick(1); buzz(30, 150);
+      timer = setInterval(() => { left--; $('#n').textContent = left; if (left) { Sound.tick(); buzz(30, 150); } else { clearInterval(timer); Sound.bad(); buzz([120, 60, 300]); } }, 1000);
+    };
+  }
+  function hot() {
+    frame('hot', `<h1>${esc(deal('categories'))}</h1><p class="say">Say one, then pass it on</p>`, btn('go', 'Start the timer')); let t = 0; onLeave(() => clearTimeout(t));
+    $('#go').onclick = () => {
+      $('#b').innerHTML = `<button class="big" disabled>Keep it moving</button>`; const total = 15000 + Math.random() * 30000, t0 = performance.now();
+      const tick = () => { const q = (performance.now() - t0) / total; if (q >= 1) { Sound.boom(); buzz([500, 60, 300]); frame('hot', '<h1 style="font-size:96px">Boom</h1><p class="say">Whoever is holding the phone loses</p>', pair(btn('f', 'Forfeit', 1), btn('n', 'Next round')), '#FF6A55'); $('#n').onclick = hot; $('#f').onclick = () => forfeit('hot', hot); return; } Sound.tick(); buzz(25, 110 + 120 * q); t = setTimeout(tick, 900 - 720 * q); }; tick();
+    };
+  }
+  function last(n) {
+    if (!n) { show(`<div class="screen"><div class="top"><h1 class="small">Last Tap</h1><span class="right">${HOW}${X('Close')}</span></div><h1 style="padding:8px">How many players?</h1><div class="zones" style="grid-template-columns:1fr 1fr">${[2, 3, 4, 5, 6].map((i) => `<button class="zone" data-n="${i}" style="background:${CARD[i - 2]};${i === 6 ? 'grid-column:span 2' : ''}">${i}</button>`).join('')}</div></div>`); $('#x').onclick = () => go(''); app.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => last(+b.dataset.n); }); return; }
+    show(`<div class="screen"><div class="top"><h1 class="small" id="say">Wait for the colours</h1>${X('Close')}</div><div class="zones live" style="grid-template-columns:repeat(${n > 3 ? 2 : 1},1fr)">${Array.from({ length: n }, (_, i) => `<div class="zone off" data-z="${i}" style="background:${CARD[i]};${n === 5 && i === 4 ? 'grid-column:span 2' : ''}"></div>`).join('')}</div><div id="b" class="pair" style="visibility:hidden">${btn('c', 'Change players', 1)}${btn('r', 'Again')}</div></div>`);
+    const z = [...app.querySelectorAll('.zone')], hit = []; let live = false, over = false; const say = (i, t) => { z[i].textContent = t; };
+    const end = (loser, why) => { over = true; clearTimeout(t); z.forEach((e, i) => e.classList.toggle('off', i !== loser)); say(loser, why); $('#say').textContent = why === 'Too soon' ? 'Somebody jumped' : 'Slowest finger'; Sound.bad(); buzz([90, 60, 350]); $('#b').style.visibility = ''; };
+    let t = setTimeout(() => { live = true; z.forEach((e) => e.classList.remove('off')); $('#say').textContent = 'Now'; Sound.good(); buzz(150); }, 2000 + Math.random() * 5000); onLeave(() => clearTimeout(t));
+    z.forEach((e, i) => { e.onpointerdown = (ev) => { ev.preventDefault(); if (over || hit.includes(i)) return; if (!live) return end(i, 'Too soon'); hit.push(i); say(i, hit.length); e.classList.add('off'); buzz(35, 180); if (hit.length === n - 1) end(z.findIndex((_, j) => !hit.includes(j)), 'Last'); }; });
+    $('#x').onclick = () => go(''); $('#r').onclick = () => last(n); $('#c').onclick = () => last();
+  }
+  // A minute of cards with "Skip" and "Got it".
+  function minute(k, start, card) {
+    let left = 60, score = 0, timer = 0; frame(k, `<h1>${start}</h1><div class="count num">60</div>`, btn('go', 'Start the minute')); onLeave(() => clearInterval(timer));
+    const next = () => { $('#card').innerHTML = card(); }, stop = () => { clearInterval(timer); Sound.bad(); buzz([120, 60, 400]); frame(k, `<h1>Time's up</h1><div><div class="count num">${score}</div></div>`, btn('n', 'Next player')); $('#n').onclick = () => minute(k, start, card); };
+    $('#go').onclick = () => {
+      $('.five').innerHTML = `<div id="card"></div><div class="row"><span class="big-num num" id="n">60</span><span class="big-num num" id="s">0</span></div>`; $('#b').innerHTML = pair(btn('skip', 'Skip', 1), btn('yes', 'Got it')); next();
+      $('#skip').onclick = () => { buzz(30, 120); next(); }; $('#yes').onclick = () => { score++; $('#s').textContent = score; Sound.good(); buzz(50); next(); };
+      timer = setInterval(() => { left--; $('#n').textContent = left; if (!left) stop(); else if (left <= 10) { Sound.tick(); buzz(30, 150); } }, 1000);
+    };
+  }
+  const dont = () => minute('dont', 'Describe the word without saying the ones under it', () => { const c = deal('dont'); return `<h1>${esc(c.w)}</h1><p class="bans">${c.no.map(esc).join('<br>')}</p>`; });
+  const act = () => minute('act', 'Act it out. No talking, no noises', () => `<h1>${esc(deal('act'))}</h1>`);
+  function head(k = 'head', deck = 'heads', secs = 60, say = 'Everyone else describes the word and you guess it') {
+    frame(k, `<h1>Hold the phone on your forehead, screen facing out</h1><p class="say">${say}. Tilt down when you get it, up to skip</p>`, btn('go', "I'm ready"));
+    $('#go').onclick = async () => {
+      if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission().catch(() => {});
+      show(`<div class="head"><div class="turn"><button class="hit" id="skip" aria-label="Skip"></button><button class="hit" id="yes" aria-label="Got it"></button><span class="big-num num" id="n"></span><h1 id="w" aria-live="polite">3</h1></div></div>`);
+      const list = [], box = $('.head'), turn = $('.turn'); let word = '', armed = false, on = false, left = secs, count = 3, timer = 0, back = 0;
+      const next = () => { word = deal(deck); $('#w').textContent = word; box.style.background = GAMES[k].color; on = true; };
+      const mark = (ok) => { if (!on) return; on = false; list.push([word, ok]); $('#w').textContent = ok ? 'Got it' : 'Skip'; box.style.background = ok ? '#5CCB90' : '#FF6A55'; if (ok) Sound.good(); buzz(ok ? [60, 50, 120] : 60); back = setTimeout(next, 900); };
+      const move = (e) => { const g = e.accelerationIncludingGravity; if (!g || g.z == null) return; if (Math.abs(g.x) > 4) turn.classList.toggle('flip', g.x < 0); if (Math.abs(g.z) < 4) armed = true; else if (armed && Math.abs(g.z) > 6.5) { armed = false; mark(g.z < 0); } };
+      addEventListener('devicemotion', move); $('#yes').onclick = () => mark(true); $('#skip').onclick = () => mark(false);
+      const done = () => { clearInterval(timer); clearTimeout(back); if (on) list.push([word, false]); Sound.bad(); buzz([120, 60, 400]); show(`<div class="screen"><div class="top"><h1>${list.filter((x) => x[1]).length} right</h1>${X('Close')}</div><div class="scroll">${list.map(([w, ok]) => `<div class="ans row${ok ? '' : ' dim'}" style="background:#5CCB90"><b>${esc(w)}</b></div>`).join('')}</div>${btn('n', 'Next player')}</div>`); $('#x').onclick = () => go(''); $('#n').onclick = () => head(k, deck, secs, say); };
+      onLeave(() => { clearInterval(timer); clearTimeout(back); removeEventListener('devicemotion', move); });
+      timer = setInterval(() => { if (count > 0) { count--; if (count) { $('#w').textContent = count; Sound.tick(); buzz(30, 150); } else { next(); $('#n').textContent = left; Sound.good(); } return; } left--; $('#n').textContent = left; if (!left) done(); else if (left <= 10) Sound.tick(); }, 1000); Sound.tick();
+    };
+  }
+  // How far the cards go. Most come from the level it's set to and a few from the one below.
+  const WILD = ['Tame', 'Cheeky', 'Dirty', 'Filthy'], wild = () => store.get('wild') || 0, wildly = (base, more = base) => { const n = Math.max(0, wild() - (Math.random() < .2)); return deal(n ? more + n : base); };
+  const slider = () => `<label class="wild"><b>${WILD[wild()]}</b><span class="track"><input type="range" min="0" max="3" value="${wild()}" aria-label="How wild" aria-valuetext="${WILD[wild()]}"></span></label>`;
+  const slide = (then) => { const r = $('.wild input'); r.oninput = () => { $('.wild b').textContent = WILD[r.value]; r.setAttribute('aria-valuetext', WILD[r.value]); store.set('wild', +r.value); buzz(25, 90 + 50 * r.value); }; r.onchange = then; };
+  function never() { frame('never', `<h1>Never have I ever ${esc(wildly('never'))}</h1>`, slider() + btn('n', 'Next one')); $('#n').onclick = never; slide(never); }
+  function truth() {
+    show(`<div class="screen"><div class="top"><h1 class="small">Truth or Dare</h1><span class="right">${HOW}${X('Close')}</span></div><div class="zones" style="grid-template-columns:1fr"><button class="zone" id="t" style="background:#8FD0F5">Truth</button><button class="zone" id="d" style="background:#FF6A55">Dare</button></div>${slider()}</div>`); $('#x').onclick = () => go(''); slide(null);
+    const card = (deck, c) => { buzz(35, 150); frame('truth', `<h1>${esc(wildly(...deck))}</h1>`, btn('n', 'Next player'), c); $('#n').onclick = truth; }; $('#t').onclick = () => card(['truths'], '#8FD0F5'); $('#d').onclick = () => card(['forfeits', 'dares'], '#FF6A55');
+  }
+  let kept = []; // rules in force
+  function rules() {
+    const lasting = kept.length < 5 && Math.random() < .4, text = deal(lasting ? 'rulesDeck' : 'rulesNow'); frame('rules', `<h1${text.length > 70 ? ' style="font-size:36px"' : ''}>${esc(text)}</h1><p class="say">${lasting ? 'This one stays' : ''}</p>`, pair(btn('l', `Rules in play: ${kept.length + (lasting ? 1 : 0)}`, 1), btn('n', 'Next card')), lasting ? '#FFD23F' : '#F5EEDF'); if (lasting) kept.push(text); buzz(lasting ? [50, 60, 90] : 35, 200);
+    $('#n').onclick = rules; $('#l').onclick = ruleList;
+  }
+  function ruleList() { show(`<div class="screen"><div class="top"><h1>Rules in play</h1>${X('Close')}</div><div class="scroll">${kept.map((k, i) => `<div class="ans row" style="background:#FFD23F"><b style="font-size:19px">${esc(k)}</b><button data-i="${i}">Remove</button></div>`).join('') || '<p style="padding:8px;color:#BDBBC4">None yet</p>'}</div>${btn('n', 'Next card')}</div>`); $('#x').onclick = () => { kept = []; go(''); }; $('#n').onclick = rules; app.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { kept.splice(+b.dataset.i, 1); ruleList(); }; }); }
+  function spin() {
+    show(`<div class="picker spin" style="background:${GAMES.spin.color}"><h1 style="color:#17131A">Spin it</h1>${HOW}${X('Close')}<svg viewBox="-100 -100 200 200" id="a" aria-label="Arrow"><path d="M0-92L42-26H18V84a8 8 0 0 1-8 8h-20a8 8 0 0 1-8-8V-26h-24z" fill="#17131A"/></svg></div>`);
+    const a = $('#a'), box = $('.spin'); let ang = 0, v = 0, raf = 0, prev = 0, notch = 0, grab = null, moving = false; const dir = (e) => { const r = box.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+    const loop = (now) => { const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (moving) { ang += v * dt; v *= Math.exp(-dt * .75); if (Math.abs(v) < 14) { moving = false; v = 0; Sound.good(); buzz([80, 60, 300]); } const k = Math.floor(ang / 30); if (k !== notch) { notch = k; Sound.tick(); buzz(18, 130); } } a.style.transform = `rotate(${ang}deg)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); onLeave(() => cancelAnimationFrame(raf));
+    box.onpointerdown = (e) => { if (e.target.closest('.x') || moving) return; box.setPointerCapture(e.pointerId); grab = { d: dir(e), t: e.timeStamp, v: 0 }; };
+    box.onpointermove = (e) => { if (!grab) return; let d = dir(e) - grab.d; d = ((d + 540) % 360) - 180; const dt = Math.max(1, e.timeStamp - grab.t) / 1000; ang += d; grab.v += (d / dt - grab.v) * .4; grab.d = dir(e); grab.t = e.timeStamp; };
+    box.onpointerup = box.onpointercancel = () => { if (!grab) return; const s = Math.sign(grab.v) || 1; v = s * (900 + Math.random() * 900 + Math.min(900, Math.abs(grab.v))); grab = null; moving = true; }; $('#x').onclick = () => go('');
+  }
+  // ---------- games where the phone goes round
+  const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, any = (a) => a[Math.floor(Math.random() * a.length)];
+  const halfway = {}; // a long game that was closed halfway, so it can carry on
+  const step = (k, f) => { halfway[k] = f; f(); };
+  const resume = (k, fresh) => () => { if (!halfway[k]) return fresh(); frame(k, '<h1>You were in the middle of a game</h1>', pair(btn('new', 'New game', 1), btn('on', 'Carry on'))); $('#on').onclick = () => halfway[k](); $('#new').onclick = () => { delete halfway[k]; fresh(); }; };
+  // A tap that was meant for the last screen can't open the next person's secret.
+  const guard = (id, f) => { const b = $(id), t = performance.now(); b.onclick = () => { if (performance.now() - t > 500) f(); }; };
+  function crew(k, next) {
+    const max = 30, min = GAMES[k].min, top = GAMES[k].max || max; let list = (store.get('crew') || []).slice(0, max);
+    show(`<div class="screen"><div class="top"><h1 class="small">Who's playing?</h1><span class="right">${HOW}${X('Close')}</span></div><form class="row adder"><label class="field"><span>Name</span><input id="name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><button class="quiet" type="submit">Add</button></form><div class="scroll" id="list"></div>${btn('go', '')}</div>`);
+    const draw = () => { store.set('crew', list); $('#list').innerHTML = list.map((n, i) => `<div class="ans row" style="background:${CARD[i % 6]}"><b>${esc(n)}</b><button data-i="${i}" aria-label="Remove ${esc(n)}">Remove</button></div>`).join(''); const b = $('#go'); b.disabled = list.length < min || list.length > top; b.textContent = list.length < min ? `Add at least ${min} players` : list.length > top ? `Up to ${top} players` : `Start with ${list.length}`; app.querySelectorAll('[data-i]').forEach((e) => { e.onclick = () => { list.splice(+e.dataset.i, 1); draw(); }; }); };
+    $('form').onsubmit = (e) => { e.preventDefault(); const i = $('#name'), n = i.value.trim(); if (!n || list.length >= max || list.some((x) => x.toLowerCase() === n.toLowerCase())) return i.select(); list.push(n); i.value = ''; draw(); $('#list').scrollTop = 1e6; i.focus(); };
+    $('#x').onclick = () => go(''); $('#go').onclick = () => next(list.slice()); draw();
+  }
+  // Hands the phone to each person in turn. secret(name, done) draws their private screen.
+  function round(k, names, secret, end) {
+    let i = 0; const next = () => { if (i === names.length) return end(); const n = names[i++]; frame(k, `<h1>Pass the phone to ${esc(n)}</h1><p class="say">Nobody else look</p>`, btn('me', `I'm ${esc(n)}`), '#F5EEDF'); guard('#me', () => { buzz(35, 150); secret(n, next); }); }; next();
+  }
+  const card = (k, html, next) => { frame(k, html, btn('ok', 'Hide it'), '#F5EEDF'); // the same colour for everyone, or it could be read from across the room
+    guard('#ok', next); };
+  const names = (l) => esc(new Intl.ListFormat('en-GB').format(l));
+
+  const imposter = () => crew('imposter', function play(l) {
+    const [topic, word] = deal('odd'), bad = mix(l).slice(0, l.length > 6 ? 2 : 1), one = bad.length === 1;
+    round('imposter', l, (n, next) => (bad.includes(n) ? card('imposter', `<div><p class="say">${esc(topic)}</p><h1>You're ${one ? 'the' : 'an'} imposter</h1></div><p class="say">Act like you know the word</p>`, next) : card('imposter', `<div><p class="say">${esc(topic)}</p><h1>${esc(word)}</h1></div><p class="say">${one ? 'One person' : 'Two people'} can't see this</p>`, next)), () => {
+      frame('imposter', `<h1>${esc(any(l))} goes first</h1><p class="say">Each say one word about it, then point at who you think is bluffing</p>`, btn('r', one ? 'Show the imposter' : 'Show the imposters'), '#FFD23F'); guard('#r', () => {
+        Sound.good(); buzz([60, 50, 200]); frame('imposter', `<h1>${names(bad)} ${one ? 'was the imposter' : 'were the imposters'}</h1><p class="say">If you caught ${one ? 'them, they get' : 'one, they get'} one guess at the word</p>`, btn('w', 'Show the word'), '#FF6A55');
+        guard('#w', () => { frame('imposter', `<div><p class="say">The word was</p><h1>${esc(word)}</h1></div>`, pair(btn('f', 'Forfeit', 1), btn('n', 'Next round')), '#5CCB90'); $('#n').onclick = () => play(l); $('#f').onclick = () => forfeit('imposter', () => play(l), 'Next round'); });
+      });
+    });
+  });
+
+  const where = () => crew('where', function play(l) {
+    const [place, ...parts] = deal('places'), spy = any(l), job = mix(parts);
+    round('where', l, (n, next) => (n === spy ? card('where', `<h1>You're the spy</h1><p class="say">Work out where everyone is</p>`, next) : card('where', `<h1>${esc(place)}</h1><div><p class="say">You are</p><h1 style="font-size:34px">${esc(job[l.indexOf(n) % job.length])}</h1></div>`, next)), () => {
+      const ends = performance.now() + 360000; let timer = 0, was = 0;
+      const stop = () => { clearInterval(timer); frame('where', `<h1>Who's the spy?</h1><p class="say">Everyone points at once. If the spy stopped the clock, they name the place now</p>`, btn('r', 'Show the answer'), '#FFD23F'); guard('#r', () => { Sound.good(); buzz([60, 50, 200]); frame('where', `<h1>${esc(spy)} was the spy</h1><div><p class="say">You were all at the</p><h1>${esc(place)}</h1></div>`, pair(btn('f', 'Forfeit', 1), btn('n', 'Next round')), '#FF6A55'); $('#n').onclick = () => play(l); $('#f').onclick = () => forfeit('where', () => play(l), 'Next round'); }); };
+      const left = () => Math.max(0, Math.ceil((ends - performance.now()) / 1000)), time = () => `${Math.floor(left() / 60)}:${String(left() % 60).padStart(2, '0')}`;
+      frame('where', `<div><h1>${esc(any(l))} asks first</h1><p class="say" style="margin-top:12px">Whoever answers asks the next question</p></div><div class="big-num num" id="n" style="font-size:120px">6:00</div>`, pair(btn('p', 'Places', 1), btn('s', 'Stop the clock')), '#8FD0F5');
+      $('#s').onclick = stop; $('#p').onclick = () => { const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = `<div role="dialog" aria-label="Places"><div class="card rules" style="background:#8FD0F5"><h1>Places</h1><p class="two">${decks.places.map((x) => esc(x[0])).sort().join('<br>')}</p></div><button class="big" id="p-ok">OK</button></div>`; app.append(d); d.onclick = (e) => { if (e.target === d || e.target.id === 'p-ok') d.remove(); }; };
+      timer = setInterval(() => { const s = left(); if (s === was) return; was = s; $('#n').textContent = time(); if (!s) { Sound.bad(); buzz([120, 60, 400]); stop(); } else if (s <= 10) { Sound.tick(); buzz(30, 150); } }, 200); onLeave(() => clearInterval(timer));
+    });
+  });
+
+  const PART = { mafia: ['Mafia', '#FF6A55'], doctor: ['The doctor', '#5CCB90'], detective: ['The detective', '#8FD0F5'], villager: ['A villager', '#F5EEDF'] };
+  const mafia = resume('mafia', () => crew('mafia', (l) => {
+    const deck = mix(l), m = l.length > 10 ? Math.max(3, Math.floor(l.length / 4)) : l.length > 6 ? 2 : 1, part = {}; deck.forEach((n, i) => { part[n] = i < m ? 'mafia' : i === m ? 'doctor' : i === m + 1 ? 'detective' : 'villager'; });
+    let alive = l.slice(), saved = null; const bad = () => alive.filter((n) => part[n] === 'mafia'), is = (n) => `${esc(n)} was ${part[n] === 'mafia' ? 'mafia' : PART[part[n]][0].toLowerCase()}`;
+    const pick = (title, sub, from, done, color = '#F5EEDF', foot = '') => { show(`<div class="screen"><div class="top"><h1 class="small">Mafia</h1><span class="right">${HOW}${X('Close')}</span></div><div class="card" style="background:${color}"><h1 style="font-size:32px">${title}</h1>${sub ? `<p class="say" style="margin-top:8px">${sub}</p>` : ''}</div><div class="scroll"><div class="picks">${from.map((n, i) => `<button class="opt" data-i="${i}" style="background:${CARD[i % 5]}">${esc(n)}</button>`).join('')}</div></div>${foot}</div>`); $('#x').onclick = () => go(''); const t = performance.now(); app.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { if (performance.now() - t > 500) { buzz(30, 150); done(from[+b.dataset.i]); } }; }); };
+    const over = () => { const b = bad().length; if (b && b * 2 < alive.length) return false; delete halfway.mafia; Sound.good(); buzz([90, 60, 90, 60, 350]); frame('mafia', `<h1>${b ? 'The mafia win' : 'The village wins'}</h1><p class="say">${names(l.filter((n) => part[n] === 'mafia'))} ${m === 1 ? 'was' : 'were'} mafia</p>`, btn('n', 'Play again'), b ? '#FF6A55' : '#5CCB90'); $('#n').onclick = mafia; return true; };
+    const night = () => {
+      let hit = null, safe = null; const said = [];
+      const act = (n, next) => { const p = part[n], rest = alive.filter((x) => x !== n), ok = (t) => card('mafia', t, next);
+        if (p === 'mafia') { const pals = bad().filter((x) => x !== n); pick('You are mafia. Who goes tonight?', `${pals.length ? `${names(pals)} ${pals.length > 1 ? 'are' : 'is'} with you. ` : ''}${hit ? `The pick so far is ${esc(hit)}` : ''}`, rest.filter((x) => part[x] !== 'mafia'), (x) => { hit = x; ok(`<h1>You picked ${esc(x)}</h1>`); }); }
+        else if (p === 'doctor') pick('You are the doctor. Who do you save?', saved ? `You can't save ${esc(saved)} twice in a row` : '', alive.filter((x) => x !== saved), (x) => { safe = x; ok(`<h1>You're watching over ${x === n ? 'yourself' : esc(x)}</h1>`); });
+        else if (p === 'detective') pick('You are the detective. Who do you check?', '', rest, (x) => ok(`<h1>${esc(x)} ${part[x] === 'mafia' ? 'is mafia' : "isn't mafia"}</h1>`));
+        else pick('You are a villager. Who do you suspect?', '', rest, (x) => { said.push(x); ok(`<h1>You suspect ${esc(x)}</h1>`); }); };
+      round('mafia', alive, act, () => { saved = safe; const gone = hit !== safe ? hit : null; if (gone) alive = alive.filter((n) => n !== gone); step('mafia', () => morning(gone, said)); });
+    };
+    const morning = (gone, said) => { gone ? (Sound.bad(), buzz([120, 60, 400])) : Sound.good(); const top = said.length ? Math.max(...said.map((n) => said.filter((x) => x === n).length)) : 0, sus = [...new Set(said)].filter((n) => alive.includes(n) && said.filter((x) => x === n).length === top);
+      frame('mafia', `<h1>${gone ? `${esc(gone)} didn't make it through the night` : 'Everyone made it through the night'}</h1><p class="say">${gone ? `${is(gone)}. ` : ''}${sus.length === 1 ? `The villagers suspect ${esc(sus[0])} most` : ''}</p>`, btn('v', 'Talk, then vote'), gone ? '#BBA6FF' : '#FFD23F'); $('#v').onclick = () => { if (!over()) step('mafia', vote); }; };
+    const vote = () => { pick('Who gets voted out?', 'Everyone points at once, then tap whoever got the most', alive, (n) => { alive = alive.filter((x) => x !== n); step('mafia', () => out(n)); }, '#FFD23F', btn('none', 'Nobody', 1)); $('#none').onclick = () => step('mafia', () => out(null)); };
+    const out = (n) => { frame('mafia', `<h1>${n ? is(n) : 'Nobody was voted out'}</h1><p class="say">${n ? 'They stay quiet from now on' : ''}</p>`, btn('g', 'Carry on'), n ? PART[part[n]][1] : '#F5EEDF'); $('#g').onclick = () => { if (!over()) step('mafia', night); }; };
+    step('mafia', night);
+  }));
+
+  function lies() {
+    const L = ['True', 'Also true', 'The lie'];
+    show(`<form class="screen"><div class="top"><h1 class="small">Two Truths</h1><span class="right">${HOW}${X('Close')}</span></div><div class="scroll">${L.map((t, i) => `<label class="field"${i === 2 ? ' style="background:#FF9A8A"' : ''}><span>${t}</span><input maxlength="70" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"></label>`).join('')}<button type="button" class="quiet" id="idea">Give me an idea</button><p class="say" id="hint" style="padding:14px 8px;min-height:56px"></p></div>${btn('go', 'Mix them up')}</form>`);
+    const f = [...app.querySelectorAll('input')]; $('#go').type = 'submit'; $('#x').onclick = () => go(''); $('#idea').onclick = () => { $('#hint').textContent = deal('about'); };
+    $('form').onsubmit = (e) => { e.preventDefault(); const gap = f.find((i) => !i.value.trim()); if (gap) return gap.focus(); document.activeElement.blur(); const all = mix(f.map((i, n) => [i.value.trim(), n === 2]));
+      const draw = (tap) => { show(`<div class="screen"><div class="top"><h1 class="small">${tap < 0 ? 'Which one is the lie?' : all[tap][1] ? 'You caught it' : 'Fooled you'}</h1>${X('Close')}</div><div class="opts">${all.map(([t, lie], i) => `<button class="opt${tap >= 0 && !lie ? ' dim' : ''}" data-i="${i}" style="background:${tap < 0 ? CARD[i + 1] : '#FF6A55'}"><span>${esc(t)}${tap >= 0 ? `<small>${lie ? 'The lie' : 'True'}</small>` : ''}</span></button>`).join('')}</div>${tap < 0 ? '' : all[tap][1] ? pair(btn('f', 'Forfeit', 1), btn('n', 'Next player')) : btn('n', 'Next player')}</div>`); $('#x').onclick = () => go('');
+        if (tap < 0) app.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { all[+b.dataset.i][1] ? Sound.good() : Sound.bad(); buzz([60, 50, 200]); draw(+b.dataset.i); }; }); else { $('#n').onclick = lies; if ($('#f')) $('#f').onclick = () => forfeit('lies', lies); } }; draw(-1); };
+  }
+
+  const bowl = resume('bowl', () => {
+    const TEAM = [['Red team', '#FF6A55'], ['Blue team', '#8FD0F5']], SAY = ['Describe it without saying it', 'One word only', 'Act it out, no talking'], all = Array.from({ length: 24 }, () => deal('heads')), pts = [0, 0]; let rd = 0, team = 0, pile = mix(all);
+    const score = () => `<div class="row"><span class="say">Red ${pts[0]}</span><span class="say">Blue ${pts[1]}</span></div>`;
+    const ready = () => { frame('bowl', `<div><p class="say">Round ${rd + 1} of 3</p><h1>${TEAM[team][0]}</h1><p class="say" style="margin-top:12px">${SAY[rd]}</p></div><div><p class="say">${pile.length} ${pile.length === 1 ? 'card' : 'cards'} left</p>${score()}</div>`, btn('go', 'Start the clock'), TEAM[team][1]); $('#go').onclick = turn; };
+    const turn = () => {
+      let left = 45, got = 0; frame('bowl', `<div><p class="say">${SAY[rd]}</p><h1 id="w" style="margin-top:14px"></h1></div><div class="row"><span class="big-num num" id="n">45</span><span class="big-num num" id="s">0</span></div>`, pair(btn('skip', 'Skip', 1), btn('yes', 'Got it')), TEAM[team][1]); const face = () => { $('#w').textContent = pile[0]; }; face();
+      const timer = setInterval(() => { left--; $('#n').textContent = left; if (!left) end(); else if (left <= 10) { Sound.tick(); buzz(30, 150); } }, 1000); onLeave(() => clearInterval(timer));
+      const end = () => { clearInterval(timer); Sound.bad(); buzz([120, 60, 400]); const was = team, dry = !pile.length; team = 1 - team; if (dry) { rd++; pile = mix(all); } else pile = mix(pile);
+        if (rd === 3) { delete halfway.bowl; const [a, b] = pts; Sound.good(); frame('bowl', `<h1>${a === b ? "It's a draw" : `${TEAM[a > b ? 0 : 1][0]} wins`}</h1>${score()}`, btn('a', 'Play again'), a === b ? '#FFD23F' : TEAM[a > b ? 0 : 1][1]); $('#a').onclick = bowl; return; }
+        step('bowl', () => { frame('bowl', `<div><h1>${dry ? 'No cards left' : "Time's up"}</h1><p class="say" style="margin-top:12px">${TEAM[was][0]} got ${got}</p></div>${score()}`, btn('n', dry ? `On to round ${rd + 1}` : `Pass to the ${TEAM[team][0].toLowerCase()}`), TEAM[was][1]); guard('#n', () => step('bowl', ready)); }); };
+      $('#skip').onclick = () => { pile.push(pile.shift()); buzz(30, 120); face(); }; $('#yes').onclick = () => { pile.shift(); pts[team]++; got++; $('#s').textContent = got; Sound.good(); buzz(50); pile.length ? face() : end(); };
+    };
+    step('bowl', ready);
+  });
+
+  // Ride the Bus: four guesses each, then whoever took the most penalties rides until they get four in a row.
+  const SUIT = [['Hearts', 'M32 56C10 40 4 29 4 20 4 11 11 5 18 5c6 0 11 3 14 9 3-6 8-9 14-9 7 0 14 6 14 15 0 9-6 20-28 36z'], ['Diamonds', 'M32 3l23 29-23 29L9 32z'], ['Clubs', 'M32 4a13 13 0 0 1 11 20 13 13 0 1 1-7 21c0 6 2 11 7 15H21c5-4 7-9 7-15a13 13 0 1 1-7-21A13 13 0 0 1 32 4z'], ['Spades', 'M32 3c20 16 27 24 27 33 0 8-6 13-13 13-4 0-8-2-10-5 0 7 2 12 7 16H21c5-4 7-9 7-16-2 3-6 5-10 5-7 0-13-5-13-13C5 27 12 19 32 3z']];
+  const suit = (s) => `<svg viewBox="0 0 64 64" role="img" aria-label="${SUIT[s][0]}"><path d="${SUIT[s][1]}" fill="${s < 2 ? '#D3252B' : '#17131A'}"/></svg>`, rank = (n) => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' })[n] || n;
+  const BUS = [['Red or black?', ['Red', 'Black']], ['Higher or lower?', ['Higher', 'Lower']], ['In between or outside?', ['Between', 'Outside']], ['Which suit?', [0, 1, 2, 3]]];
+  // A longer bus has more higher or lower cards in the middle. Aces are high, and matching a card you're guessing against is wrong.
+  const busRoute = (len) => (len === 3 ? [0, 1, 2] : [0, 1, ...Array(len - 4).fill(1), 2, 3]);
+  const busRight = (q, pick, h, c) => { const l = h[h.length - 1], [a, b] = h.slice(-2).map((x) => x.n).sort((x, y) => x - y); return [() => (c.s < 2) === (pick === 0), () => (pick === 0 ? c.n > l.n : c.n < l.n), () => (pick === 0 ? c.n > a && c.n < b : c.n < a || c.n > b), () => c.s === pick][q](); };
+  const bus = resume('bus', () => crew('bus', (l) => {
+    const fresh = () => mix(Array.from({ length: 52 }, (_, i) => ({ n: i % 13 + 2, s: Math.floor(i / 13) }))), took = l.map(() => 0); let pile = fresh(), who = 0, hand = [], riding = false, total = 0, route = busRoute(4);
+    const cards = () => `<div class="cards">${route.map((_, i) => (hand[i] ? `<div class="pc" style="color:${hand[i].s < 2 ? '#D3252B' : '#17131A'}"><b>${rank(hand[i].n)}</b>${suit(hand[i].s)}</div>` : '<div class="pc none"></div>')).join('')}</div>`;
+    const paint = (title, say, foot, color) => frame('bus', `<div><p class="say">${esc(l[who])}${riding ? ' is on the bus' : ''}</p><h1 style="margin-top:8px">${title}</h1><p class="say" style="margin-top:12px">${say}</p></div>${cards()}`, foot, color || '#BBA6FF');
+    const pens = (n) => `${n} ${n === 1 ? 'penalty' : 'penalties'}`;
+    const ask = () => {
+      const at = hand.length, q = route[at], [title, opts] = BUS[q]; paint(title, riding ? `${pile.length} cards left in the deck` : `Worth ${pens(at + 1)}`, `<div class="pair${q === 3 ? ' suits' : ''}">${opts.map((o, i) => `<button class="big${i % 2 && q < 3 ? ' cream' : ''}" data-p="${i}">${q === 3 ? suit(o) : o}</button>`).join('')}</div>`);
+      app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => {
+        const c = pile.pop(), ok = busRight(q, +b.dataset.p, hand, c); hand.push(c); if (ok) { Sound.good(); buzz(50); } else { Sound.bad(); buzz([90, 60, 250]); took[who] += at + 1; if (riding) total += at + 1; }
+        step('bus', () => answer(at, ok));
+      }; });
+    };
+    const answer = (q, ok) => {
+      const color = ok ? '#5CCB90' : '#FF6A55';
+      if (riding) {
+        const off = ok && q === route.length - 1, dry = !off && !pile.length; if (off || dry) { delete halfway.bus; paint(off ? 'Off the bus' : 'The deck ran out', `${off ? `${route.length} in a row` : "You're off the bus anyway"}. The ride cost ${pens(total)}`, btn('n', 'Play again'), off ? color : '#FFD23F'); $('#n').onclick = bus; return; }
+        paint(ok ? 'Right' : `Take ${pens(q + 1)}`, ok ? `${route.length - 1 - q} to go` : 'Back to the start', btn('n', ok ? 'Next card' : 'Start again'), color); guard('#n', () => { if (!ok) hand = []; step('bus', ask); }); return;
+      }
+      paint(ok ? `Give out ${pens(q + 1)}` : `Take ${pens(q + 1)}`, ok ? 'You got it' : 'Wrong', btn('n', q < 3 ? 'Next card' : who < l.length - 1 ? `Pass to ${esc(l[who + 1])}` : "Who's riding the bus?"), color);
+      guard('#n', () => { if (q < 3) return step('bus', ask); hand = []; if (pile.length < 4) pile = fresh(); if (++who < l.length) return step('bus', ask); const most = Math.max(...took); who = any(took.map((t, i) => i).filter((i) => took[i] === most)); step('bus', board); });
+    };
+    const board = () => {
+      paint("You're riding the bus", `You took the most, with ${pens(took[who])}. How many cards long is the bus?`, `<div class="pair lens">${[3, 4, 5, 6, 7, 8].map((n) => `<button class="big cream" data-l="${n}">${n}</button>`).join('')}</div>`, '#FFD23F'); Sound.boom(); buzz([200, 60, 300]);
+      const t = performance.now(); app.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { if (performance.now() - t < 500) return; route = busRoute(+b.dataset.l); riding = true; pile = fresh(); buzz(35); step('bus', ask); }; });
+    };
+    step('bus', ask);
+  }));
+
+  // Everyone gets the same question except one person, who finds out when the answers come up. Either of a pair can be the main one.
+  const liar = (k) => () => crew(k, function play(l) {
+    const [q, other] = mix(deal(k)), bad = any(l), said = {}, num = k === 'number';
+    round(k, l, (n, next) => {
+      frame(k, `<h1 style="font-size:38px">${esc(n === bad ? other : q)}</h1><label class="field solo" style="margin:0"><input maxlength="${num ? 9 : 40}" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done"${num ? ' inputmode="numeric"' : ''} aria-label="Your answer" placeholder="Your ${num ? 'number' : 'answer'}"></label>`, btn('ok', 'Hide it'), '#BBA6FF');
+      const i = $('input'), send = () => { const a = i.value.trim(); if (!a || (num && !/\d/.test(a))) return i.focus(); said[n] = a; i.blur(); next(); }; guard('#ok', send); i.onkeydown = (e) => { if (e.key === 'Enter') send(); };
+    }, () => {
+      show(`<div class="screen"><div class="top"><h1 class="small">${GAMES[k].name}</h1><span class="right">${HOW}${X('Close')}</span></div><div class="card" style="background:#FFD23F"><h1 style="font-size:32px">${esc(q)}</h1><p class="say" style="margin-top:8px;font-size:19px">One of you was asked something else</p></div><div class="scroll">${l.map((n, i) => `<div class="ans row" style="background:${CARD[i % 6]}"><b>${esc(said[n])}</b><span style="flex:none">${esc(n)}</span></div>`).join('')}</div>${btn('r', 'Show who it was')}</div>`); $('#x').onclick = () => go('');
+      guard('#r', () => { Sound.good(); buzz([60, 50, 200]); frame(k, `<h1>${esc(bad)} had a different question</h1><div><p class="say">They were asked</p><h1 style="font-size:36px">${esc(other)}</h1></div>`, pair(btn('f', 'Forfeit', 1), btn('n', 'Next round')), '#FF6A55'); $('#n').onclick = () => play(l); $('#f').onclick = () => forfeit(k, () => play(l), 'Next round'); });
+    });
+  });
+  function ten() { const t = deal('ten'); frame('ten', `<h1${t.length > 45 ? ' style="font-size:40px"' : ''}>They're a 10, but ${esc(t)}</h1><p class="say">On three, hold up fingers for their new score</p>`, btn('n', 'Next one')); $('#n').onclick = ten; }
+  const hundred = resume('hundred', () => {
+    let i = 0; const next = () => { const q = deal('hundred'), at = ++i; step('hundred', () => {
+      frame('hundred', `<h1>${esc(q)}</h1><p class="say num">${at} of 100</p>`, btn('n', at < 100 ? 'Next question' : 'Finish'), CARD[at % 6]);
+      $('#n').onclick = () => { if (at < 100) return next(); delete halfway.hundred; Sound.good(); frame('hundred', "<h1>That's all 100</h1><p class=\"say\">There are more where they came from</p>", btn('a', 'Another 100')); $('#a').onclick = hundred; }; }); }; next();
+  });
+
+  // $20 Draft: an auction out loud. The phone keeps the money, the teams and what comes up next.
+  const draft = resume('draft', () => crew('draft', (l) => {
+    const d = deal('draft'), size = l.length > 4 ? 4 : 5, pile = mix(d.items), cash = l.map(() => 20), team = l.map(() => []), all = l.length * size; let at = 0, item = '';
+    const page = (say, title, grid, foot) => { show(`<div class="screen"><div class="top"><h1 class="small">$20 Draft</h1><span class="right">${HOW}${X('Close')}</span></div><div class="card" style="background:#FFD23F"><p class="say">${say}</p><h1 style="font-size:42px;margin-top:6px">${title}</h1></div><div class="scroll">${grid}</div>${foot}</div>`); $('#x').onclick = () => go(''); const t = performance.now(); return (sel, f) => app.querySelectorAll(sel).forEach((b) => { b.onclick = () => { if (performance.now() - t > 400) { buzz(30, 150); f(+b.dataset.i); } }; }); };
+    const next = () => { if (at === all) return step('draft', judge); item = pile[at++]; step('draft', bid); };
+    const give = (i, paid) => { cash[i] -= paid; team[i].push([item, paid]); next(); };
+    const bid = () => {
+      page(`${esc(d.title)}, ${at} of ${all}`, esc(item), `<div class="picks">${l.map((n, i) => { const full = team[i].length === size; return `<button class="opt" data-i="${i}" style="background:${CARD[i]}"${full || !cash[i] ? ' disabled' : ''}><span>${esc(n)}<small>${full ? 'Team full' : `$${cash[i]} left, ${team[i].length} of ${size}`}</small></span></button>`; }).join('')}</div>`, btn('none', 'Nobody wants it', 1))('[data-i]', price);
+      guard('#none', () => { const least = Math.min(...team.map((t) => t.length)); give(any(l.map((_, i) => i).filter((i) => team[i].length === least)), 0); });
+    };
+    const price = (i) => { page(esc(item), `What did ${esc(l[i])} pay?`, `<div class="prices">${Array.from({ length: cash[i] }, (_, n) => `<button class="opt" data-i="${n + 1}">$${n + 1}</button>`).join('')}</div>`, btn('back', 'Back', 1))('[data-i]', (n) => give(i, n)); $('#back').onclick = bid; };
+    const judge = () => {
+      page(esc(d.title), "Who's got the best team?", `<div class="picks">${l.map((n, i) => `<button class="opt" data-i="${i}" style="background:${CARD[i]}"><span>${esc(n)}<small>${team[i].map(([x, c]) => `${esc(x)}, ${c ? `$${c}` : 'free'}`).join('<br>')}</small></span></button>`).join('')}</div>`, '<p class="say" style="padding:6px 8px 10px">Everyone point, then tap the winner</p>')('[data-i]', (i) => {
+        delete halfway.draft; Sound.good(); buzz([90, 60, 90, 60, 350]); frame('draft', `<h1>${esc(l[i])} wins</h1><p class="say">${esc(d.title)}: ${names(team[i].map((x) => x[0]))}</p>`, pair(btn('f', 'Forfeit', 1), btn('n', 'Play again')), CARD[i]); $('#n').onclick = draft; $('#f').onclick = () => forfeit('draft', draft, 'Play again'); });
+    };
+    next();
+  }));
+
+  const guess = () => head('guess', 'whoami', 120, 'Ask yes or no questions to work out who or what you are');
+  const run = { liar: liar('liar'), number: liar('number'), ten, hundred, guess, draft, picker, three, hot, last: () => last(), head: () => head(), dont, act, never, truth, rules, spin, imposter, where, mafia, lies, bowl, bus };
+  return async (k) => { if (!decks && k !== 'picker' && k !== 'spin') { try { decks = await (await fetch('/decks')).json(); } catch { return go(''); } if (location.hash !== '#' + k) return; } run[k](); if (!(store.get('seen') || []).includes(k)) howTo(k); };
+})();
