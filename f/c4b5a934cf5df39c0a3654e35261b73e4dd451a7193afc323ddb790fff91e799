@@ -1,0 +1,60 @@
+// The picture people send to the group chat after a game, and packs of questions about your mates.
+const canShare = !window.Native || !!Native.share, INK = '#17131A';
+
+// ---------- the picture, 1080 by 1350
+const Picture = (() => {
+  const W = 1080, H = 1350, font = (px, w = 800) => `${w} ${px}px Gabarito`;
+  const wrap = (c, t, w) => { const out = []; let l = ''; for (const word of t.split(' ')) { const next = l ? l + ' ' + word : word; if (l && c.measureText(next).width > w) { out.push(l); l = word; } else l = next; } return [...out, l]; };
+  // The biggest size that fits the box. Long names and answers shrink instead of spilling out.
+  const fit = (c, t, x, y, w, h, max, lh = 1.05, weight = 800) => {
+    let px = max, l; for (; px > 20; px -= 2) { c.font = font(px, weight); c.letterSpacing = `${-px * .025}px`; l = wrap(c, t, w); if (l.length * px * lh <= h && l.every((s) => c.measureText(s).width <= w)) break; }
+    c.fillStyle = INK; l.forEach((s, i) => c.fillText(s, x, y + px * .8 + i * px * lh));
+  };
+  const box = (c, x, y, w, h, r, color) => { c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+  const foot = (c, color) => { c.fillStyle = color; c.letterSpacing = '0px'; c.font = font(60); c.fillText(APP, 72, 1278); c.font = font(40); c.textAlign = 'right'; c.fillText('38 party games', W - 72, 1278); c.textAlign = 'left'; };
+  const make = (bg, f) => { const v = document.createElement('canvas'); v.width = W; v.height = H; const c = v.getContext('2d'); c.fillStyle = bg; c.fillRect(0, 0, W, H); f(c); return v.toDataURL('image/png'); };
+  return {
+    ready: () => document.fonts.load(font(60)),
+    headline: (t, color) => make(color, (c) => { fit(c, t, 72, 72, W - 144, 1080, 250, .9, 900); foot(c, INK); }),
+    cards: (l) => make('#101012', (c) => {
+      const top = 52, room = 1130, first = 1.75, unit = room / (first + l.length - 1); let y = top;
+      l.forEach((x, i) => { const h = unit * (i ? 1 : first), last = i === l.length - 1; c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 36; c.shadowOffsetY = -10; box(c, 52, y, W - 104, h + (last ? 0 : 52), 52, x.color); c.restore(); fit(c, x.text, 94, y + 38, W - 188, h - 56, i ? 62 : 92); y += h; }); foot(c, '#fff');
+    }),
+    titles: (l) => make('#F5EEDF', (c) => {
+      const step = 1140 / l.length, h = Math.min(230, step - 14);
+      l.forEach((x, i) => { c.save(); c.translate(W / 2, 60 + step * i + step / 2); c.rotate([-3, 2, -2, 3, -1, 2][i] * Math.PI / 180 * .8); box(c, -478, -h / 2 + 12, 956, h, 40, INK); box(c, -478, -h / 2, 956, h, 40, x.color === '#F5EEDF' ? '#fff' : x.color); c.fillStyle = INK; c.font = font(44, 700); c.letterSpacing = '0px'; c.fillText(x.name, -434, -h / 2 + 62); fit(c, x.text, -434, -h / 2 + 80, 868, h - 96, 84, 1, 900); c.restore(); }); foot(c, INK);
+    }),
+  };
+})();
+
+// Swipe between the pictures and send the one that's showing. A friend's browser can't open the share menu on a wifi address, so there they hold the picture down.
+async function sharePictures(make, text) {
+  if ($('.sheet')) return; await Picture.ready(); const pics = make(), menu = window.Native ? 1 : navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }), d = document.createElement('div'); d.className = 'sheet pics';
+  d.innerHTML = `<div role="dialog" aria-label="Share">${`<div class="top"><span></span>${X('Close', 'p-no')}</div>`}<div class="reel">${pics.map((p) => `<img src="${p}" alt="Picture to share">`).join('')}</div>${pics.length > 1 ? `<div class="dots" aria-hidden="true">${pics.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}${menu ? '<button class="big" id="p-go">Send</button>' : '<p class="hold">Hold the picture to send it</p>'}</div>`;
+  app.append(d); const reel = $('.reel'), at = () => Math.max(0, Math.min(pics.length - 1, Math.round(reel.scrollLeft / reel.clientWidth))); $('#p-no').onclick = () => d.remove(); reel.onscroll = () => d.querySelectorAll('.dots i').forEach((x, i) => x.classList.toggle('on', i === at()));
+  if (menu) $('#p-go').onclick = async () => { const p = pics[at()]; if (window.Native) return Native.share(p, text); try { await navigator.share({ files: [new File([await (await fetch(p)).blob()], 'result.png', { type: 'image/png' })], text }); } catch {} };
+}
+const storyPictures = (s) => () => [Picture.headline(s.lines[0].text, s.lines[0].color), ...(s.lines.length > 1 ? [Picture.cards(s.lines)] : []), ...(s.titles.length > 2 ? [Picture.titles(s.titles)] : [])];
+
+// ---------- packs about your mates. They stay on this phone, and get played as Most Likely To.
+const packs = () => store.get('packs') || [];
+const packCard = (p, few) => `<button class="game" data-pack="${p.id}" style="background:${CARD[p.id % 6]}"${few ? ' disabled' : ''}><span><b>${esc(p.name || 'Your pack')}</b>${few || `${p.q.length} question${p.q.length > 1 ? 's' : ''}`}</span>${svg('most')}</button>`;
+const PACK_MIN = 3;
+function pack(id) {
+  const p = packs().find((x) => x.id === +id) || { id: Date.now(), name: '', q: [] };
+  const save = () => { const rest = packs().filter((x) => x.id !== p.id); store.set('packs', p.q.length ? [...rest, p].sort((a, b) => a.id - b.id) : rest); };
+  show(`<form class="screen"><div class="top"><input id="p-name" class="name" maxlength="24" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Name of the pack" placeholder="Name your group" value="${esc(p.name)}">${X('Close')}</div><h2 style="padding-bottom:0">Who's most likely to</h2><div class="scroll" id="qs"></div><label class="field" style="margin:0;flex:none"><span id="p-lab"></span><input id="p-q" maxlength="60" autocomplete="off" autocapitalize="none" enterkeyhint="done"></label>${canShare ? '<button type="button" class="big" id="p-send">Send to the group</button>' : ''}</form>`);
+  const box = $('#p-q'), list = () => {
+    $('#qs').innerHTML = `<div class="people">${p.q.map((t, i) => `<button type="button" class="person q" data-q="${i}" style="background:${CARD[i % 6]}">${esc(t)}</button>`).join('')}</div>`; $('#p-lab').textContent = p.q.length ? 'Add another' : 'Your first question'; if ($('#p-send')) $('#p-send').disabled = !p.q.length;
+    app.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { add(); box.value = p.q.splice(+b.dataset.q, 1)[0]; save(); list(); box.focus(); }; }); // back into the box, to change it or clear it
+  };
+  const add = () => { const t = box.value.replace(/^\s*who['’]?s most likely to\s+/i, '').replace(/[\s?.]+$/, '').trim(); box.value = ''; if (!t || p.q.length >= 30) return; p.q.push(t); save(); list(); $('#qs').scrollTop = 1e6; };
+  $('form').onsubmit = (e) => e.preventDefault(); box.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }; $('#p-name').oninput = (e) => { p.name = e.target.value.trim(); save(); }; onLeave(add); $('#x').onclick = () => { add(); go(''); };
+  $('#p-name').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); box.focus(); } };
+  if ($('#p-send')) $('#p-send').onclick = () => { add(); askName((me) => sharePictures(() => [Picture.headline(`${me} wrote ${p.q.length === 1 ? 'a question' : p.q.length + ' questions'} about you`, '#FFD23F')], `Who's most likely to ${p.q[0]}?${LINKS.pack ? ' ' + LINKS.pack + '#' + encodeURIComponent(JSON.stringify([me, p.q.length, p.q[0]])) : ''}`)); };
+  list(); if (!p.q.length) (p.name ? box : $('#p-name')).focus();
+}
+function askName(then) {
+  const had = store.get('name'); if (had) return then(had); const d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = '<form role="dialog" aria-label="Your name"><label class="field" style="margin:0"><span>Your name</span><input id="n-in" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false"></label><button class="big" type="submit">Done</button></form>';
+  app.append(d); $('#n-in').focus(); d.onclick = (e) => { if (e.target === d) d.remove(); }; d.firstChild.onsubmit = (e) => { e.preventDefault(); const n = $('#n-in').value.trim(); if (!n) return; store.set('name', n); d.remove(); then(n); };
+}
